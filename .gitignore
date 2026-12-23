@@ -1,0 +1,26 @@
+# Environments & secrets
+.venv/
+.env
+.env.*
+!.env.example
+
+# Licensed WRDS/CRSP/Compustat data & local caches (never commit)
+data/
+docs/reports/artifacts/**/*.parquet
+docs/reports/artifacts/**/*.csv
+docs/reports/artifacts/phase3_tcn/
+docs/reports/scratches/
+
+# Python / tooling artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
