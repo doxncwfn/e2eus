@@ -1,0 +1,1519 @@
+{
+  "spec_version": "v3.2.1",
+  "oos_window": "2005-01-01..2017-12-31",
+  "locked_test_untouched": true,
+  "delist_reason_mode": "dsf_v2_proxy",
+  "delist_reason_note": "CIZ stkdelists reason codes not available locally; using dsf_v2 proxy (DP/DM & dist=NO).",
+  "trial_count": 484,
+  "quote_coverage_overall": {
+    "n_rows": 6902076,
+    "valid_quote_cov": 0.9676784202318259,
+    "q_half_20d_cov": 0.9942925867521598,
+    "qhs_filled_cov": 1.0,
+    "qhs_median": 0.0004689698296076464,
+    "qhs_mean": 0.002365017921191366
+  },
+  "optimizer_params": {
+    "rho_log": [
+      {
+        "stage": "opt_rho_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 1.0,
+        "max_factor_exp": 0.001397912454965692,
+        "p95_factor_exp": 0.0010571159259755592,
+        "mean_ex_ante_vol": 0.05176143367180453,
+        "val_net_sharpe": 1.1521711836476813,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 85,
+        "n_infeasible": 0,
+        "n_failed": 8
+      },
+      {
+        "stage": "opt_rho_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 10.0,
+        "lam": 1.0,
+        "max_factor_exp": 0.00016530428956039187,
+        "p95_factor_exp": 0.00011032047367877111,
+        "mean_ex_ante_vol": 0.051612782798995366,
+        "val_net_sharpe": 1.1579048913815977,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 92,
+        "n_infeasible": 0,
+        "n_failed": 7
+      },
+      {
+        "stage": "opt_rho_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 50.0,
+        "lam": 1.0,
+        "max_factor_exp": 3.381039552404078e-05,
+        "p95_factor_exp": 2.3110802258146282e-05,
+        "mean_ex_ante_vol": 0.051605512955692864,
+        "val_net_sharpe": 1.2022407205451748,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 89,
+        "n_infeasible": 0,
+        "n_failed": 7
+      },
+      {
+        "stage": "opt_rho_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 200.0,
+        "lam": 1.0,
+        "max_factor_exp": 9.297226496402189e-06,
+        "p95_factor_exp": 6.409065193470246e-06,
+        "mean_ex_ante_vol": 0.05183799399960377,
+        "val_net_sharpe": 1.0677123747226684,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 92,
+        "n_infeasible": 0,
+        "n_failed": 3
+      },
+      {
+        "stage": "opt_rho_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1000.0,
+        "lam": 1.0,
+        "max_factor_exp": 2.521435720215427e-06,
+        "p95_factor_exp": 1.5339672303887786e-06,
+        "mean_ex_ante_vol": 0.051606835275639217,
+        "val_net_sharpe": 1.2035315098088313,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 86,
+        "n_infeasible": 0,
+        "n_failed": 10
+      }
+    ],
+    "lam_log": [
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 0.01,
+        "mean_ex_ante_vol": 0.06144505713734977,
+        "max_factor_exp": 0.001419856524019025,
+        "val_net_sharpe": 1.0490708073801729,
+        "val_ann_turnover": 31.316917831940046,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 99,
+        "n_infeasible": 0,
+        "n_failed": 4
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 0.02,
+        "mean_ex_ante_vol": 0.0611513282254884,
+        "max_factor_exp": 0.0014887617648238903,
+        "val_net_sharpe": 1.162682908644387,
+        "val_ann_turnover": 31.368737331094042,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 96,
+        "n_infeasible": 0,
+        "n_failed": 4
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 0.05,
+        "mean_ex_ante_vol": 0.060744448783563575,
+        "max_factor_exp": 0.0014194950078919625,
+        "val_net_sharpe": 1.1146236001293308,
+        "val_ann_turnover": 31.21919931614651,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 97,
+        "n_infeasible": 0,
+        "n_failed": 7
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 0.1,
+        "mean_ex_ante_vol": 0.059937769963994914,
+        "max_factor_exp": 0.0014191127174494676,
+        "val_net_sharpe": 1.047452715686933,
+        "val_ann_turnover": 31.320370188974678,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 94,
+        "n_infeasible": 0,
+        "n_failed": 7
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 0.2,
+        "mean_ex_ante_vol": 0.05906573205347148,
+        "max_factor_exp": 0.0014187299883937081,
+        "val_net_sharpe": 1.0791538559375702,
+        "val_ann_turnover": 31.44315277881416,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 89,
+        "n_infeasible": 0,
+        "n_failed": 4
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 0.5,
+        "mean_ex_ante_vol": 0.055850116408728064,
+        "max_factor_exp": 0.001413454275987999,
+        "val_net_sharpe": 1.0975394771139615,
+        "val_ann_turnover": 31.543410275141465,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 93,
+        "n_infeasible": 0,
+        "n_failed": 4
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 1.0,
+        "mean_ex_ante_vol": 0.05176143367180453,
+        "max_factor_exp": 0.001397912454965692,
+        "val_net_sharpe": 1.1521711836476813,
+        "val_ann_turnover": 31.394795041752346,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 85,
+        "n_infeasible": 0,
+        "n_failed": 8
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 2.0,
+        "mean_ex_ante_vol": 0.04666633020319868,
+        "max_factor_exp": 0.0013629450728697577,
+        "val_net_sharpe": 1.2528918393303106,
+        "val_ann_turnover": 31.61569516788253,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 98,
+        "n_infeasible": 0,
+        "n_failed": 7
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 5.0,
+        "mean_ex_ante_vol": 0.038088551645096745,
+        "max_factor_exp": 0.0012785216744448553,
+        "val_net_sharpe": 1.4763963057881173,
+        "val_ann_turnover": 31.40745474396687,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 101,
+        "n_infeasible": 0,
+        "n_failed": 5
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 10.0,
+        "mean_ex_ante_vol": 0.0310116454514322,
+        "max_factor_exp": 0.0012700589043627242,
+        "val_net_sharpe": 1.6867117063040251,
+        "val_ann_turnover": 30.64368006135947,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 94,
+        "n_infeasible": 0,
+        "n_failed": 4
+      },
+      {
+        "stage": "opt_lambda_val",
+        "fold": 0,
+        "val_window": "2003-01-01..2004-12-31",
+        "rho": 1.0,
+        "lam": 20.0,
+        "mean_ex_ante_vol": 0.024120715386893248,
+        "max_factor_exp": 0.0012959722288138694,
+        "val_net_sharpe": 2.0447626803532377,
+        "val_ann_turnover": 28.78246656769226,
+        "n_solves": 503,
+        "n_optimal_inaccurate": 91,
+        "n_infeasible": 0,
+        "n_failed": 7
+      }
+    ],
+    "chosen_rho": 1.0,
+    "chosen_lam": 1.0,
+    "target_ex_ante_vol": 0.05,
+    "reached_target_vol": true,
+    "achieved_ex_ante_vol": 0.05176143367180453
+  },
+  "fold_winners": [
+    {
+      "fold": 0,
+      "test_year": 2005,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.050700310955230185,
+      "val_net_sharpe": 4.123964351971115
+    },
+    {
+      "fold": 1,
+      "test_year": 2006,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.045104261155181104,
+      "val_net_sharpe": 3.2876311511876306
+    },
+    {
+      "fold": 2,
+      "test_year": 2007,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.040173627314611646,
+      "val_net_sharpe": 3.232093786204962
+    },
+    {
+      "fold": 3,
+      "test_year": 2008,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.03446643243698727,
+      "val_net_sharpe": 2.1805269660014677
+    },
+    {
+      "fold": 4,
+      "test_year": 2009,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.030910656098740927,
+      "val_net_sharpe": 1.1812139158101258
+    },
+    {
+      "fold": 5,
+      "test_year": 2010,
+      "model_type": "lgbm",
+      "target": "y_vol",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.031637523209392386,
+      "val_net_sharpe": 1.5080828534324122
+    },
+    {
+      "fold": 6,
+      "test_year": 2011,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.03010761937798356,
+      "val_net_sharpe": 0.22280953134856415
+    },
+    {
+      "fold": 7,
+      "test_year": 2012,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.0294015327495167,
+      "val_net_sharpe": 1.7638105964286726
+    },
+    {
+      "fold": 8,
+      "test_year": 2013,
+      "model_type": "lgbm",
+      "target": "y_vol",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 500
+      },
+      "val_ic": 0.0206067434996902,
+      "val_net_sharpe": 2.4829921375404513
+    },
+    {
+      "fold": 9,
+      "test_year": 2014,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.03,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.021182311813173486,
+      "val_net_sharpe": 1.4112203983356633
+    },
+    {
+      "fold": 10,
+      "test_year": 2015,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 500
+      },
+      "val_ic": 0.024203338283623275,
+      "val_net_sharpe": 1.4675584103300923
+    },
+    {
+      "fold": 11,
+      "test_year": 2016,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.05,
+        "min_child_samples": 200
+      },
+      "val_ic": 0.025817329876621383,
+      "val_net_sharpe": 0.7387261012591718
+    },
+    {
+      "fold": 12,
+      "test_year": 2017,
+      "model_type": "lgbm",
+      "target": "y_rank",
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.03,
+        "min_child_samples": 500
+      },
+      "val_ic": 0.02513533336406349,
+      "val_net_sharpe": -0.32745106696444304
+    }
+  ],
+  "model_25M": {
+    "n_days": 3271,
+    "gross_sharpe": 1.791731432172092,
+    "net_sharpe": 1.037156393649726,
+    "gross_ann_ret": 0.134382045445504,
+    "net_ann_ret": 0.0776652876136028,
+    "ann_vol": 0.07488290877743202,
+    "max_drawdown": -0.1625253390199639,
+    "ann_turnover": 48.045418324290836,
+    "total_tc": 0.6715834565328287,
+    "total_borrow": 0.06460906278522205,
+    "gross_per_unit_traded": 0.0027969794026658106,
+    "cost_per_unit_traded": 0.0011804821314923652,
+    "total_unfilled": 5134,
+    "diagnostics": {
+      "n_solves": 3271,
+      "n_optimal": 3239,
+      "n_optimal_inaccurate": 25,
+      "n_infeasible": 0,
+      "n_failed": 7,
+      "failure_dates": [
+        {
+          "sig_date": "2005-01-05",
+          "status": "solver_error:SolverError",
+          "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+        },
+        {
+          "sig_date": "2005-07-13",
+          "status": "solver_error:SolverError",
+          "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+        },
+        {
+          "sig_date": "2013-08-06",
+          "status": "solver_error:SolverError",
+          "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+        },
+        {
+          "sig_date": "2015-11-30",
+          "status": "solver_error:SolverError",
+          "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+        },
+        {
+          "sig_date": "2016-07-22",
+          "status": "solver_error:SolverError",
+          "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+        },
+        {
+          "sig_date": "2017-04-05",
+          "status": "solver_error:SolverError",
+          "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+        },
+        {
+          "sig_date": "2017-07-17",
+          "status": "solver_error:SolverError",
+          "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+        }
+      ],
+      "mean_ex_ante_vol": 0.06690873909052844,
+      "max_factor_exp": 0.0025473296244250014,
+      "p95_factor_exp": 0.0013894222694699643
+    }
+  },
+  "factors_25M": {
+    "rev_5d": {
+      "n_days": 3271,
+      "gross_sharpe": -0.05546775660775386,
+      "net_sharpe": -0.20495552632251515,
+      "gross_ann_ret": -0.0016244872810905122,
+      "net_ann_ret": -0.00600290433506746,
+      "ann_vol": 0.02928881422607446,
+      "max_drawdown": -0.17298706653268314,
+      "ann_turnover": 2.079745710045843,
+      "total_tc": 0.022821685477537164,
+      "total_borrow": 0.0340108628699176,
+      "gross_per_unit_traded": -0.0007810989936143224,
+      "cost_per_unit_traded": 0.0021052655778193373,
+      "total_unfilled": 6281,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3251,
+        "n_optimal_inaccurate": 17,
+        "n_infeasible": 0,
+        "n_failed": 3,
+        "failure_dates": [
+          {
+            "sig_date": "2005-07-19",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-01-12",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-07-14",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.024273131808371023,
+        "max_factor_exp": 0.0013799943480543933,
+        "p95_factor_exp": 0.0006689719626038939
+      },
+      "mean_rank_ic": 0.006548811795832965
+    },
+    "mom_12_2": {
+      "n_days": 3271,
+      "gross_sharpe": -0.08872139271654726,
+      "net_sharpe": -0.17557271598419716,
+      "gross_ann_ret": -0.006727037065043897,
+      "net_ann_ret": -0.013314191486490547,
+      "ann_vol": 0.07583291863918608,
+      "max_drawdown": -0.3766798145335247,
+      "ann_turnover": 3.567339652960285,
+      "total_tc": 0.039926802598236236,
+      "total_borrow": 0.04557550737220821,
+      "gross_per_unit_traded": -0.0018857293444041977,
+      "cost_per_unit_traded": 0.0018465173104502215,
+      "total_unfilled": 4653,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3248,
+        "n_optimal_inaccurate": 18,
+        "n_infeasible": 0,
+        "n_failed": 5,
+        "failure_dates": [
+          {
+            "sig_date": "2005-04-13",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2007-04-24",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-05-20",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-08-07",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2014-09-22",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.05670650952147531,
+        "max_factor_exp": 0.0038189093214220475,
+        "p95_factor_exp": 0.0011371456495242042
+      },
+      "mean_rank_ic": 0.010310704416122857
+    },
+    "rev_mom": {
+      "n_days": 3271,
+      "gross_sharpe": -0.3608068741626656,
+      "net_sharpe": -0.4837482597762536,
+      "gross_ann_ret": -0.018951300014531988,
+      "net_ann_ret": -0.02540867094804333,
+      "ann_vol": 0.052524573338611116,
+      "max_drawdown": -0.3628482738440151,
+      "ann_turnover": 3.4325747943928233,
+      "total_tc": 0.03933017315665406,
+      "total_borrow": 0.04448752653983652,
+      "gross_per_unit_traded": -0.005521015899053182,
+      "cost_per_unit_traded": 0.0018812032716838652,
+      "total_unfilled": 4639,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3254,
+        "n_optimal_inaccurate": 13,
+        "n_infeasible": 0,
+        "n_failed": 4,
+        "failure_dates": [
+          {
+            "sig_date": "2005-08-16",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2014-10-24",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-02-02",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-09-20",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.04660245715110518,
+        "max_factor_exp": 0.002516198701591442,
+        "p95_factor_exp": 0.0009804380062508834
+      },
+      "mean_rank_ic": 0.01077827071689283
+    }
+  },
+  "research_gates": {
+    "gate_1_rank_ic": {
+      "mean_daily_rank_ic": 0.026341851594955015,
+      "newey_west_t": 17.65145963610665,
+      "nw_lags": 5,
+      "threshold_ic": 0.015,
+      "threshold_t": 3.0,
+      "pass": true
+    },
+    "gate_2_annual_consistency": {
+      "n_test_years": 13,
+      "n_positive_years": 13,
+      "positive_year_frac": 1.0,
+      "threshold_frac": 0.7,
+      "annual_ic": [
+        {
+          "year": 2005,
+          "mean_ic": 0.04098030003886229
+        },
+        {
+          "year": 2006,
+          "mean_ic": 0.03229379582429291
+        },
+        {
+          "year": 2007,
+          "mean_ic": 0.02923353523004137
+        },
+        {
+          "year": 2008,
+          "mean_ic": 0.028960882184038365
+        },
+        {
+          "year": 2009,
+          "mean_ic": 0.03257045763389421
+        },
+        {
+          "year": 2010,
+          "mean_ic": 0.0264954547750006
+        },
+        {
+          "year": 2011,
+          "mean_ic": 0.02939446964496953
+        },
+        {
+          "year": 2012,
+          "mean_ic": 0.011298882345565853
+        },
+        {
+          "year": 2013,
+          "mean_ic": 0.02395182159496731
+        },
+        {
+          "year": 2014,
+          "mean_ic": 0.01757233200171906
+        },
+        {
+          "year": 2015,
+          "mean_ic": 0.031016647835006465
+        },
+        {
+          "year": 2016,
+          "mean_ic": 0.018742725849096822
+        },
+        {
+          "year": 2017,
+          "mean_ic": 0.019652255809820038
+        }
+      ],
+      "pass": true
+    },
+    "gate_3_top500_retention": {
+      "mean_ic_full": 0.026341851594955015,
+      "mean_ic_top500": 0.029994734460221315,
+      "retention_ratio": 1.138672213382521,
+      "threshold_ratio": 0.6,
+      "pass": true
+    },
+    "gate_4_cost_coverage": {
+      "gross_per_unit_traded": 0.0027969794026658106,
+      "cost_per_unit_traded": 0.0011804821314923652,
+      "coverage_ratio": 2.369353443012195,
+      "threshold_ratio": 2.0,
+      "pass": true
+    },
+    "gate_5_marginal_sharpe_bootstrap": {
+      "sharpe_delta": 1.5209046534259794,
+      "ci_95_low": 0.8786016106425101,
+      "ci_95_high": 2.161436753353583,
+      "block_len": 20,
+      "n_boot": 2000,
+      "pass": true
+    },
+    "all_gates_passed": true
+  },
+  "aum_and_stresses": {
+    "aum_100M": {
+      "n_days": 3271,
+      "gross_sharpe": 1.1587433222431773,
+      "net_sharpe": 0.573486399086838,
+      "gross_ann_ret": 0.0729011617776682,
+      "net_ann_ret": 0.03605552724905469,
+      "ann_vol": 0.06287076259605438,
+      "max_drawdown": -0.12133976943047564,
+      "ann_turnover": 27.10632564314902,
+      "total_tc": 0.41403179929125444,
+      "total_borrow": 0.06423038540356621,
+      "gross_per_unit_traded": 0.0026894520023629086,
+      "cost_per_unit_traded": 0.0013593002243712825,
+      "total_unfilled": 4581,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3253,
+        "n_optimal_inaccurate": 14,
+        "n_infeasible": 0,
+        "n_failed": 4,
+        "failure_dates": [
+          {
+            "sig_date": "2005-03-18",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2008-12-24",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-05-15",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-08-07",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.05958798959431614,
+        "max_factor_exp": 0.003346893355724694,
+        "p95_factor_exp": 0.0013670139886202317
+      }
+    },
+    "aum_250M": {
+      "n_days": 3271,
+      "gross_sharpe": 0.8296382368769497,
+      "net_sharpe": 0.3465527184081977,
+      "gross_ann_ret": 0.04453428526702766,
+      "net_ann_ret": 0.01859702805526977,
+      "ann_vol": 0.05366291206916662,
+      "max_drawdown": -0.15091322360708104,
+      "ann_turnover": 17.286663576800326,
+      "total_tc": 0.2733151631957357,
+      "total_borrow": 0.0633545524378358,
+      "gross_per_unit_traded": 0.002576222130382358,
+      "cost_per_unit_traded": 0.0015004200837556146,
+      "total_unfilled": 4564,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3240,
+        "n_optimal_inaccurate": 23,
+        "n_infeasible": 0,
+        "n_failed": 8,
+        "failure_dates": [
+          {
+            "sig_date": "2007-09-20",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2008-12-23",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-08-10",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-09-09",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-11-25",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2014-09-03",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-01-12",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-04-17",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.053037920246776636,
+        "max_factor_exp": 0.003746782872085618,
+        "p95_factor_exp": 0.001362486360121514
+      }
+    },
+    "stress_2x_costs": {
+      "n_days": 3271,
+      "gross_sharpe": 0.6688620165123341,
+      "net_sharpe": 0.20085485964770008,
+      "gross_ann_ret": 0.03409902953543211,
+      "net_ann_ret": 0.01023881894418834,
+      "ann_vol": 0.05097620720826598,
+      "max_drawdown": -0.15307991762369055,
+      "ann_turnover": 10.614295553080844,
+      "total_tc": 0.24753478865142908,
+      "total_borrow": 0.062174532157929494,
+      "gross_per_unit_traded": 0.003212557005305427,
+      "cost_per_unit_traded": 0.0022479316193827147,
+      "total_unfilled": 6306,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3065,
+        "n_optimal_inaccurate": 174,
+        "n_infeasible": 0,
+        "n_failed": 32,
+        "failure_dates": [
+          {
+            "sig_date": "2005-01-11",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2005-02-02",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2005-07-07",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2005-08-10",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2005-08-12",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2005-09-22",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2006-10-23",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-04-23",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-06-04",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-08-13",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-08-20",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-08-27",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2010-04-20",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2012-02-29",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2013-08-09",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2013-09-03",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2014-10-20",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-01-07",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-05-08",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-08-14",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-09-02",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-11-25",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-11-30",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-12-01",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-06-03",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-07-25",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-07-28",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-08-04",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-09-15",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-07-05",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-11-07",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-11-08",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.05195085515627697,
+        "max_factor_exp": 0.0031327732506227666,
+        "p95_factor_exp": 0.0015670514179480198
+      }
+    },
+    "stress_cs_spread_costs": {
+      "n_days": 3271,
+      "gross_sharpe": 0.010545805797612311,
+      "net_sharpe": -0.31250386746213976,
+      "gross_ann_ret": 0.0003575771410202926,
+      "net_ann_ret": -0.010601187649425992,
+      "ann_vol": 0.033923380646514206,
+      "max_drawdown": -0.22203019949019387,
+      "ann_turnover": 2.991108843475485,
+      "total_tc": 0.08317390458560994,
+      "total_borrow": 0.059072601880857556,
+      "gross_per_unit_traded": 0.00011954668309723222,
+      "cost_per_unit_traded": 0.003663780010664164,
+      "total_unfilled": 4552,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 907,
+        "n_optimal_inaccurate": 2315,
+        "n_infeasible": 0,
+        "n_failed": 49,
+        "failure_dates": [
+          {
+            "sig_date": "2009-05-15",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-05-26",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2012-08-09",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-08-12",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-08-18",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-08-25",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-08-31",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-09-02",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-11-27",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-02-25",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-03-15",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-03-18",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-03-22",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-03-24",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-06-14",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-06-16",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-06-22",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-06-23",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-06-30",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-07-01",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-07-15",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-08-01",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-08-02",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-08-03",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-08-18",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-08-22",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-09-20",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-09-29",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-10-04",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-10-05",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-10-06",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-10-13",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-11-23",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2016-12-01",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-01-03",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-02-13",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-02-14",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-04-28",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-05-08",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-05-26",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-06-07",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-06-21",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-06-22",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-08-15",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-08-18",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-09-22",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-10-09",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-11-14",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-11-28",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.03641290856584774,
+        "max_factor_exp": 0.005651814878636037,
+        "p95_factor_exp": 0.0036185960734728593
+      }
+    },
+    "stress_eta_1.0": {
+      "n_days": 3271,
+      "gross_sharpe": 1.1607503418412513,
+      "net_sharpe": 0.5645225956479608,
+      "gross_ann_ret": 0.07294029673121138,
+      "net_ann_ret": 0.035454264770071735,
+      "ann_vol": 0.06280397816384518,
+      "max_drawdown": -0.12353376470506083,
+      "ann_turnover": 27.277148906732094,
+      "total_tc": 0.4223489083050401,
+      "total_borrow": 0.06422573671435611,
+      "gross_per_unit_traded": 0.002674044013199982,
+      "cost_per_unit_traded": 0.0013742650336849532,
+      "total_unfilled": 4575,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3246,
+        "n_optimal_inaccurate": 22,
+        "n_infeasible": 0,
+        "n_failed": 3,
+        "failure_dates": [
+          {
+            "sig_date": "2005-06-30",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2008-10-09",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2012-02-29",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.05964929674005187,
+        "max_factor_exp": 0.0033447350422787063,
+        "p95_factor_exp": 0.0013612037008615557
+      }
+    },
+    "stress_borrow_150bps": {
+      "n_days": 3271,
+      "gross_sharpe": 1.8367306040961393,
+      "net_sharpe": 0.9503600053537548,
+      "gross_ann_ret": 0.13594165558715468,
+      "net_ann_ret": 0.0702290570157385,
+      "ann_vol": 0.07389731956322908,
+      "max_drawdown": -0.14967605181368693,
+      "ann_turnover": 47.71482590105963,
+      "total_tc": 0.6674760650617537,
+      "total_borrow": 0.18548389496643036,
+      "gross_per_unit_traded": 0.0028490443592739953,
+      "cost_per_unit_traded": 0.0013771945580955557,
+      "total_unfilled": 5133,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3244,
+        "n_optimal_inaccurate": 22,
+        "n_infeasible": 0,
+        "n_failed": 5,
+        "failure_dates": [
+          {
+            "sig_date": "2005-04-18",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2005-07-19",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-08-06",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-09-10",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-03-09",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.06581441395428349,
+        "max_factor_exp": 0.0025241091288788664,
+        "p95_factor_exp": 0.001456072063062953
+      }
+    },
+    "stress_participation_1pct": {
+      "n_days": 3271,
+      "gross_sharpe": 1.776485734571152,
+      "net_sharpe": 1.0438730624164516,
+      "gross_ann_ret": 0.1331788553816439,
+      "net_ann_ret": 0.07812363398810916,
+      "ann_vol": 0.07484016668392757,
+      "max_drawdown": -0.16522382653299406,
+      "ann_turnover": 47.51480660120132,
+      "total_tc": 0.6500174920882836,
+      "total_borrow": 0.06460802052382794,
+      "gross_per_unit_traded": 0.002802891664895816,
+      "cost_per_unit_traded": 0.001158696106155313,
+      "total_unfilled": 4663,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3254,
+        "n_optimal_inaccurate": 13,
+        "n_infeasible": 0,
+        "n_failed": 4,
+        "failure_dates": [
+          {
+            "sig_date": "2005-04-13",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2009-11-27",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2013-08-07",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-08-17",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.06670113031076454,
+        "max_factor_exp": 0.0024208078783827178,
+        "p95_factor_exp": 0.001384906193135209
+      }
+    },
+    "stress_delist_100pct": {
+      "n_days": 3271,
+      "gross_sharpe": 1.7878641284445536,
+      "net_sharpe": 1.0330026428829775,
+      "gross_ann_ret": 0.1340502698287298,
+      "net_ann_ret": 0.077328330423951,
+      "ann_vol": 0.07485782437897506,
+      "max_drawdown": -0.1686559906167725,
+      "ann_turnover": 48.04878034865948,
+      "total_tc": 0.6716395491740907,
+      "total_borrow": 0.06462022778238324,
+      "gross_per_unit_traded": 0.0027898787202507978,
+      "cost_per_unit_traded": 0.0011805073717414617,
+      "total_unfilled": 4661,
+      "diagnostics": {
+        "n_solves": 3271,
+        "n_optimal": 3234,
+        "n_optimal_inaccurate": 30,
+        "n_infeasible": 0,
+        "n_failed": 7,
+        "failure_dates": [
+          {
+            "sig_date": "2005-01-05",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2005-07-13",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2014-09-03",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2015-11-27",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-03-29",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-04-10",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          },
+          {
+            "sig_date": "2017-09-25",
+            "status": "solver_error:SolverError",
+            "error": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information."
+          }
+        ],
+        "mean_ex_ante_vol": 0.06694134018967456,
+        "max_factor_exp": 0.0025473296244250014,
+        "p95_factor_exp": 0.0013930935657529742
+      }
+    }
+  },
+  "elapsed_seconds": 7702.95
+}

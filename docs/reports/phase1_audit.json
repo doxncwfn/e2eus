@@ -1,0 +1,181 @@
+{
+  "raw_rows_ingested": 66733501,
+  "raw_date_range": [
+    "1992-01-02",
+    "2025-12-31"
+  ],
+  "univ_date_range": [
+    "1992-12-30",
+    "2025-12-31"
+  ],
+  "univ_trading_days": 8309,
+  "univ_size_min": 1000,
+  "univ_size_median": 1127.0,
+  "univ_size_max": 1257,
+  "univ_htb_median": 31.0,
+  "univ_exit_events": 24962,
+  "excl_issuertype_non_acor_corp": 1333684,
+  "excl_conditionaltype_non_rw": 1879,
+  "excl_tradingstatus_non_a": 7934,
+  "delist_reason_mode": "dsf_v2_proxy",
+  "delist_stress_100pct": false,
+  "total_delistings_all": 20303,
+  "total_delistings_common": 14136,
+  "imputed_delistings_common": 666,
+  "imputed_delistings_by_exch": [
+    {
+      "eff_primaryexch": "A",
+      "len": 218
+    },
+    {
+      "eff_primaryexch": "N",
+      "len": 68
+    },
+    {
+      "eff_primaryexch": "Q",
+      "len": 380
+    }
+  ],
+  "imputed_delistings_in_universe_count": 9,
+  "imputed_delistings_in_universe": [
+    {
+      "permno": 32089,
+      "ticker": "FCMI",
+      "delist_date": "1993-08-31",
+      "last_in_universe_date": "1993-08-30",
+      "gap_calendar_days": 1,
+      "eff_primaryexch": "Q",
+      "dlyprcflg": "DM",
+      "dlyretmissflg": "DM",
+      "dlydistretflg": "NO",
+      "imputed_ret": -0.55,
+      "n_affected_univ_rows": 5
+    },
+    {
+      "permno": 86815,
+      "ticker": "AREM",
+      "delist_date": "2001-07-30",
+      "last_in_universe_date": "2001-07-27",
+      "gap_calendar_days": 3,
+      "eff_primaryexch": "Q",
+      "dlyprcflg": "DP",
+      "dlyretmissflg": "DG",
+      "dlydistretflg": "NO",
+      "imputed_ret": -0.55,
+      "n_affected_univ_rows": 5
+    },
+    {
+      "permno": 86967,
+      "ticker": "GENI",
+      "delist_date": "2001-09-26",
+      "last_in_universe_date": "2001-09-25",
+      "gap_calendar_days": 1,
+      "eff_primaryexch": "Q",
+      "dlyprcflg": "DP",
+      "dlyretmissflg": "DG",
+      "dlydistretflg": "NO",
+      "imputed_ret": -0.55,
+      "n_affected_univ_rows": 5
+    },
+    {
+      "permno": 79365,
+      "ticker": "RINO",
+      "delist_date": "2010-11-18",
+      "last_in_universe_date": "2010-11-17",
+      "gap_calendar_days": 1,
+      "eff_primaryexch": "Q",
+      "dlyprcflg": "DP",
+      "dlyretmissflg": "DG",
+      "dlydistretflg": "NO",
+      "imputed_ret": -0.55,
+      "n_affected_univ_rows": 5
+    },
+    {
+      "permno": 92422,
+      "ticker": "CCME",
+      "delist_date": "2011-03-14",
+      "last_in_universe_date": "2011-03-11",
+      "gap_calendar_days": 3,
+      "eff_primaryexch": "Q",
+      "dlyprcflg": "DP",
+      "dlyretmissflg": "DG",
+      "dlydistretflg": "NO",
+      "imputed_ret": -0.55,
+      "n_affected_univ_rows": 5
+    },
+    {
+      "permno": 93030,
+      "ticker": "PUDA",
+      "delist_date": "2011-04-11",
+      "last_in_universe_date": "2011-04-08",
+      "gap_calendar_days": 3,
+      "eff_primaryexch": "A",
+      "dlyprcflg": "DP",
+      "dlyretmissflg": "DG",
+      "dlydistretflg": "NO",
+      "imputed_ret": -0.3,
+      "n_affected_univ_rows": 0
+    },
+    {
+      "permno": 92582,
+      "ticker": "FU",
+      "delist_date": "2013-11-22",
+      "last_in_universe_date": "2013-11-08",
+      "gap_calendar_days": 14,
+      "eff_primaryexch": "A",
+      "dlyprcflg": "DP",
+      "dlyretmissflg": "DG",
+      "dlydistretflg": "NO",
+      "imputed_ret": -0.3,
+      "n_affected_univ_rows": 0
+    },
+    {
+      "permno": 11786,
+      "ticker": "SIVB",
+      "delist_date": "2023-03-13",
+      "last_in_universe_date": "2023-03-10",
+      "gap_calendar_days": 3,
+      "eff_primaryexch": "Q",
+      "dlyprcflg": "DP",
+      "dlyretmissflg": "DG",
+      "dlydistretflg": "NO",
+      "imputed_ret": -0.55,
+      "n_affected_univ_rows": 5
+    },
+    {
+      "permno": 90090,
+      "ticker": "SBNY",
+      "delist_date": "2023-03-13",
+      "last_in_universe_date": "2023-03-10",
+      "gap_calendar_days": 3,
+      "eff_primaryexch": "Q",
+      "dlyprcflg": "DP",
+      "dlyretmissflg": "DG",
+      "dlydistretflg": "NO",
+      "imputed_ret": -0.55,
+      "n_affected_univ_rows": 5
+    }
+  ],
+  "ba_rows_common_active": 2190933,
+  "missing_open_common_active": 2734580,
+  "zero_or_null_sic_in_universe": 95,
+  "ff48_nulls": 0,
+  "label_delist_truncated_in_universe": 10128,
+  "label_rolled_forward_in_universe": 2358,
+  "univ_rows_total": 9339904,
+  "label_valid_in_universe": 9320008,
+  "label_unfilled_in_universe": 12615,
+  "label_censored_in_universe": 6797,
+  "label_other_total_in_universe": 484,
+  "label_other_by_reason": {
+    "other_mid_null_ret": 484
+  },
+  "label_reconciliation_diff": 0,
+  "max_orth_err": 1.3427836620394373e-09,
+  "max_dollar_err": 6.061373625243505e-11,
+  "n_dates_residualized": 8302,
+  "n_rows_residualized": 9315605,
+  "panel_rows": 9364866,
+  "panel_cols": 77,
+  "elapsed_seconds": 286.41
+}

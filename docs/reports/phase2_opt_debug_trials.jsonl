@@ -1,0 +1,1 @@
+{"trial_id": 1, "stage": "opt_rho_val", "fold": 0, "val_window": "2003-01-01..2004-12-31", "rho": 1.0, "lam": 20.0, "max_factor_exp": 0.0009586821584896729, "p95_factor_exp": 0.0007734856815142137, "mean_ex_ante_vol": 0.0010846706412330255, "val_net_sharpe": 0.687246645350624, "n_solves": 503, "n_infeasible": 0, "n_failed": 0}

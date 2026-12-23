@@ -1,0 +1,612 @@
+{
+  "overall_1993_2017": {
+    "n_rows": 6902076,
+    "valid_quote_cov": 0.9676784202318259,
+    "q_half_20d_cov": 0.9942925867521598,
+    "qhs_filled_cov": 1.0,
+    "qhs_median": 0.0004689698296076464,
+    "qhs_mean": 0.002365017921191366
+  },
+  "by_year_exchange": [
+    {
+      "year": 1993,
+      "eff_primaryexch": "A",
+      "n_rows": 7596,
+      "valid_quote_cov": 0.9913112164296999,
+      "q_half_20d_cov": 0.9997367035281727,
+      "qhs_median": 0.007446313972412519
+    },
+    {
+      "year": 1993,
+      "eff_primaryexch": "N",
+      "n_rows": 196535,
+      "valid_quote_cov": 0.9984226728063703,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.005667364269117192
+    },
+    {
+      "year": 1993,
+      "eff_primaryexch": "Q",
+      "n_rows": 70935,
+      "valid_quote_cov": 0.9999154155212518,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.007575757575757576
+    },
+    {
+      "year": 1994,
+      "eff_primaryexch": "A",
+      "n_rows": 5720,
+      "valid_quote_cov": 0.9961538461538462,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.007371007371007371
+    },
+    {
+      "year": 1994,
+      "eff_primaryexch": "N",
+      "n_rows": 194842,
+      "valid_quote_cov": 0.9977776865357572,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0061058504602789325
+    },
+    {
+      "year": 1994,
+      "eff_primaryexch": "Q",
+      "n_rows": 72391,
+      "valid_quote_cov": 0.9998342335373182,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.007194244604316547
+    },
+    {
+      "year": 1995,
+      "eff_primaryexch": "A",
+      "n_rows": 5543,
+      "valid_quote_cov": 0.9963918455709905,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.008064647252979529
+    },
+    {
+      "year": 1995,
+      "eff_primaryexch": "N",
+      "n_rows": 190470,
+      "valid_quote_cov": 0.9976636740694073,
+      "q_half_20d_cov": 0.9995852365201869,
+      "qhs_median": 0.0059124737940677114
+    },
+    {
+      "year": 1995,
+      "eff_primaryexch": "Q",
+      "n_rows": 78899,
+      "valid_quote_cov": 0.9998098835219711,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.005587289696288666
+    },
+    {
+      "year": 1996,
+      "eff_primaryexch": "A",
+      "n_rows": 4917,
+      "valid_quote_cov": 0.9892210697579825,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.007752054444661449
+    },
+    {
+      "year": 1996,
+      "eff_primaryexch": "N",
+      "n_rows": 187810,
+      "valid_quote_cov": 0.996895798945743,
+      "q_half_20d_cov": 0.9998509131569139,
+      "qhs_median": 0.005517806359611371
+    },
+    {
+      "year": 1996,
+      "eff_primaryexch": "Q",
+      "n_rows": 83387,
+      "valid_quote_cov": 0.9997601544605275,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0051948402417962
+    },
+    {
+      "year": 1997,
+      "eff_primaryexch": "A",
+      "n_rows": 3873,
+      "valid_quote_cov": 0.9953524399690162,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.006744979158772263
+    },
+    {
+      "year": 1997,
+      "eff_primaryexch": "N",
+      "n_rows": 192189,
+      "valid_quote_cov": 0.9955668638683796,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.004755122495271253
+    },
+    {
+      "year": 1997,
+      "eff_primaryexch": "Q",
+      "n_rows": 79275,
+      "valid_quote_cov": 0.9977798801639861,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.003044147082808214
+    },
+    {
+      "year": 1998,
+      "eff_primaryexch": "A",
+      "n_rows": 3540,
+      "valid_quote_cov": 0.9709039548022599,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.006312463661341249
+    },
+    {
+      "year": 1998,
+      "eff_primaryexch": "N",
+      "n_rows": 193653,
+      "valid_quote_cov": 0.9860110610215179,
+      "q_half_20d_cov": 0.998636736843736,
+      "qhs_median": 0.0048702453834132305
+    },
+    {
+      "year": 1998,
+      "eff_primaryexch": "Q",
+      "n_rows": 77429,
+      "valid_quote_cov": 0.991359826421625,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.002182093091184
+    },
+    {
+      "year": 1999,
+      "eff_primaryexch": "A",
+      "n_rows": 2997,
+      "valid_quote_cov": 0.9713046379713046,
+      "q_half_20d_cov": 0.9813146479813146,
+      "qhs_median": 0.008177670537594493
+    },
+    {
+      "year": 1999,
+      "eff_primaryexch": "N",
+      "n_rows": 181998,
+      "valid_quote_cov": 0.9746535676216223,
+      "q_half_20d_cov": 0.9957142386180068,
+      "qhs_median": 0.0058402739893153935
+    },
+    {
+      "year": 1999,
+      "eff_primaryexch": "Q",
+      "n_rows": 90495,
+      "valid_quote_cov": 0.9792143212332173,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0016290144992902908
+    },
+    {
+      "year": 2000,
+      "eff_primaryexch": "A",
+      "n_rows": 2390,
+      "valid_quote_cov": 0.8104602510460251,
+      "q_half_20d_cov": 0.9824267782426779,
+      "qhs_median": 0.007131264375498557
+    },
+    {
+      "year": 2000,
+      "eff_primaryexch": "N",
+      "n_rows": 161261,
+      "valid_quote_cov": 0.8170295359696392,
+      "q_half_20d_cov": 0.9499134942732589,
+      "qhs_median": 0.005132611672987779
+    },
+    {
+      "year": 2000,
+      "eff_primaryexch": "Q",
+      "n_rows": 112207,
+      "valid_quote_cov": 0.9576586130990045,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.001184834123222749
+    },
+    {
+      "year": 2001,
+      "eff_primaryexch": "A",
+      "n_rows": 2231,
+      "valid_quote_cov": 0.6508292245629762,
+      "q_half_20d_cov": 0.9345584939489019,
+      "qhs_median": 0.002141836649984447
+    },
+    {
+      "year": 2001,
+      "eff_primaryexch": "N",
+      "n_rows": 176104,
+      "valid_quote_cov": 0.7110343887702721,
+      "q_half_20d_cov": 0.8301798936991778,
+      "qhs_median": 0.003464039102473437
+    },
+    {
+      "year": 2001,
+      "eff_primaryexch": "Q",
+      "n_rows": 94240,
+      "valid_quote_cov": 0.9675933786078098,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0008517943185173845
+    },
+    {
+      "year": 2002,
+      "eff_primaryexch": "A",
+      "n_rows": 1578,
+      "valid_quote_cov": 0.991128010139417,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0013367595412663437
+    },
+    {
+      "year": 2002,
+      "eff_primaryexch": "N",
+      "n_rows": 187176,
+      "valid_quote_cov": 0.9923334188143779,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00327039204727026
+    },
+    {
+      "year": 2002,
+      "eff_primaryexch": "Q",
+      "n_rows": 87903,
+      "valid_quote_cov": 0.9614233871426459,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0006063613113979661
+    },
+    {
+      "year": 2003,
+      "eff_primaryexch": "A",
+      "n_rows": 1318,
+      "valid_quote_cov": 0.9848254931714719,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0009516109260738299
+    },
+    {
+      "year": 2003,
+      "eff_primaryexch": "N",
+      "n_rows": 192858,
+      "valid_quote_cov": 0.9921029980607493,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0006262373134857899
+    },
+    {
+      "year": 2003,
+      "eff_primaryexch": "Q",
+      "n_rows": 82960,
+      "valid_quote_cov": 0.789778206364513,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0005810458025915247
+    },
+    {
+      "year": 2004,
+      "eff_primaryexch": "A",
+      "n_rows": 1278,
+      "valid_quote_cov": 0.9812206572769953,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0006460661556744699
+    },
+    {
+      "year": 2004,
+      "eff_primaryexch": "N",
+      "n_rows": 177996,
+      "valid_quote_cov": 0.9887862648598845,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00027570584336505786
+    },
+    {
+      "year": 2004,
+      "eff_primaryexch": "Q",
+      "n_rows": 96372,
+      "valid_quote_cov": 0.6953575727389698,
+      "q_half_20d_cov": 0.9999169883368614,
+      "qhs_median": 0.00045466723643181436
+    },
+    {
+      "year": 2005,
+      "eff_primaryexch": "A",
+      "n_rows": 1434,
+      "valid_quote_cov": 0.9728033472803347,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.000633713561470202
+    },
+    {
+      "year": 2005,
+      "eff_primaryexch": "N",
+      "n_rows": 187798,
+      "valid_quote_cov": 0.9891585639889668,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0002652162968723893
+    },
+    {
+      "year": 2005,
+      "eff_primaryexch": "Q",
+      "n_rows": 88218,
+      "valid_quote_cov": 0.7529642476592079,
+      "q_half_20d_cov": 0.9999433222244893,
+      "qhs_median": 0.00038474555618528894
+    },
+    {
+      "year": 2006,
+      "eff_primaryexch": "A",
+      "n_rows": 1206,
+      "valid_quote_cov": 0.945273631840796,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0006725728239872102
+    },
+    {
+      "year": 2006,
+      "eff_primaryexch": "N",
+      "n_rows": 187300,
+      "valid_quote_cov": 0.9864281900694074,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00024221064892761122
+    },
+    {
+      "year": 2006,
+      "eff_primaryexch": "Q",
+      "n_rows": 86312,
+      "valid_quote_cov": 0.8345073686161831,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00031065485387485694
+    },
+    {
+      "year": 2007,
+      "eff_primaryexch": "A",
+      "n_rows": 1147,
+      "valid_quote_cov": 0.979947689625109,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0007067137809187128
+    },
+    {
+      "year": 2007,
+      "eff_primaryexch": "N",
+      "n_rows": 189309,
+      "valid_quote_cov": 0.9915112329577569,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00032294003682537334
+    },
+    {
+      "year": 2007,
+      "eff_primaryexch": "Q",
+      "n_rows": 83951,
+      "valid_quote_cov": 0.9707686626722731,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0003983157555365362
+    },
+    {
+      "year": 2008,
+      "eff_primaryexch": "A",
+      "n_rows": 914,
+      "valid_quote_cov": 0.9923413566739606,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0007435695378957632
+    },
+    {
+      "year": 2008,
+      "eff_primaryexch": "N",
+      "n_rows": 193925,
+      "valid_quote_cov": 0.98544282583473,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00042753301672335156
+    },
+    {
+      "year": 2008,
+      "eff_primaryexch": "Q",
+      "n_rows": 81142,
+      "valid_quote_cov": 0.9816001577481452,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0005207018868418991
+    },
+    {
+      "year": 2009,
+      "eff_primaryexch": "A",
+      "n_rows": 91,
+      "valid_quote_cov": 0.989010989010989,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0008583716284967791
+    },
+    {
+      "year": 2009,
+      "eff_primaryexch": "N",
+      "n_rows": 191007,
+      "valid_quote_cov": 0.963681959299921,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0003562522265764085
+    },
+    {
+      "year": 2009,
+      "eff_primaryexch": "Q",
+      "n_rows": 86906,
+      "valid_quote_cov": 0.9880445538858077,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00045793075684379055
+    },
+    {
+      "year": 2010,
+      "eff_primaryexch": "A",
+      "n_rows": 558,
+      "valid_quote_cov": 0.9838709677419355,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0005025126897080437
+    },
+    {
+      "year": 2010,
+      "eff_primaryexch": "N",
+      "n_rows": 188323,
+      "valid_quote_cov": 0.990818965288361,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00020354162426219346
+    },
+    {
+      "year": 2010,
+      "eff_primaryexch": "Q",
+      "n_rows": 88708,
+      "valid_quote_cov": 0.9906434594399603,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0003380666087221799
+    },
+    {
+      "year": 2011,
+      "eff_primaryexch": "A",
+      "n_rows": 1086,
+      "valid_quote_cov": 0.9972375690607734,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0004985734810094708
+    },
+    {
+      "year": 2011,
+      "eff_primaryexch": "N",
+      "n_rows": 187784,
+      "valid_quote_cov": 0.9943871682358454,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00014758063481615618
+    },
+    {
+      "year": 2011,
+      "eff_primaryexch": "Q",
+      "n_rows": 88595,
+      "valid_quote_cov": 0.991624809526497,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00025000001562504006
+    },
+    {
+      "year": 2012,
+      "eff_primaryexch": "A",
+      "n_rows": 1061,
+      "valid_quote_cov": 0.9952874646559849,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00032897914242681396
+    },
+    {
+      "year": 2012,
+      "eff_primaryexch": "N",
+      "n_rows": 186670,
+      "valid_quote_cov": 0.9964482777093266,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00014476103668262328
+    },
+    {
+      "year": 2012,
+      "eff_primaryexch": "Q",
+      "n_rows": 87502,
+      "valid_quote_cov": 0.9965143653859341,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.000236631456585318
+    },
+    {
+      "year": 2013,
+      "eff_primaryexch": "A",
+      "n_rows": 637,
+      "valid_quote_cov": 1.0,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00034708798533075887
+    },
+    {
+      "year": 2013,
+      "eff_primaryexch": "N",
+      "n_rows": 187003,
+      "valid_quote_cov": 0.9958931140142137,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00012163970319909999
+    },
+    {
+      "year": 2013,
+      "eff_primaryexch": "Q",
+      "n_rows": 89464,
+      "valid_quote_cov": 0.9958866136099437,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00020370753101015378
+    },
+    {
+      "year": 2014,
+      "eff_primaryexch": "A",
+      "n_rows": 406,
+      "valid_quote_cov": 0.9950738916256158,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00027762380459949376
+    },
+    {
+      "year": 2014,
+      "eff_primaryexch": "N",
+      "n_rows": 185890,
+      "valid_quote_cov": 0.9969498090268438,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0001084365633463858
+    },
+    {
+      "year": 2014,
+      "eff_primaryexch": "Q",
+      "n_rows": 91627,
+      "valid_quote_cov": 0.9974243399871217,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00017795218221083907
+    },
+    {
+      "year": 2015,
+      "eff_primaryexch": "A",
+      "n_rows": 357,
+      "valid_quote_cov": 1.0,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00036069782485881146
+    },
+    {
+      "year": 2015,
+      "eff_primaryexch": "N",
+      "n_rows": 182614,
+      "valid_quote_cov": 0.9985378996133922,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00011787492164894029
+    },
+    {
+      "year": 2015,
+      "eff_primaryexch": "Q",
+      "n_rows": 95054,
+      "valid_quote_cov": 0.9981168598901677,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00018818886768922849
+    },
+    {
+      "year": 2016,
+      "eff_primaryexch": "A",
+      "n_rows": 527,
+      "valid_quote_cov": 0.9962049335863378,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0005347607346068151
+    },
+    {
+      "year": 2016,
+      "eff_primaryexch": "N",
+      "n_rows": 181570,
+      "valid_quote_cov": 0.9986506581483725,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.00012267062928514915
+    },
+    {
+      "year": 2016,
+      "eff_primaryexch": "Q",
+      "n_rows": 95440,
+      "valid_quote_cov": 0.9993189438390612,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.000170707441749902
+    },
+    {
+      "year": 2017,
+      "eff_primaryexch": "A",
+      "n_rows": 656,
+      "valid_quote_cov": 1.0,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0003627772152250639
+    },
+    {
+      "year": 2017,
+      "eff_primaryexch": "N",
+      "n_rows": 178672,
+      "valid_quote_cov": 0.9992276349959702,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0001037409510563178
+    },
+    {
+      "year": 2017,
+      "eff_primaryexch": "Q",
+      "n_rows": 98846,
+      "valid_quote_cov": 0.9995953301094632,
+      "q_half_20d_cov": 1.0,
+      "qhs_median": 0.0001420658178279684
+    }
+  ]
+}

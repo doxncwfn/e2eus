@@ -1,0 +1,289 @@
+{
+  "spec_version": "v3.3",
+  "linear_cost_decay": 0.8,
+  "oos_window": "2005-01-01..2017-12-31",
+  "locked_test_untouched": true,
+  "rho": 1.0,
+  "lam": 1.0,
+  "model_25M": {
+    "n_days": 3271,
+    "gross_sharpe": 2.911296814675816,
+    "net_sharpe": 1.4679941986884275,
+    "gross_ann_ret": 0.18600230878132706,
+    "net_ann_ret": 0.09338043603806077,
+    "ann_vol": 0.06361090263264739,
+    "max_drawdown": -0.07294769577988913,
+    "ann_turnover": 92.74168418283489,
+    "total_tc": 1.1548713821200323,
+    "total_borrow": 0.04737522797212643,
+    "gross_per_unit_traded": 0.0020055955466005363,
+    "cost_per_unit_traded": 0.0009987081166292775,
+    "total_unfilled": 6420,
+    "diagnostics": {
+      "n_solves": 3271,
+      "n_optimal": 3271,
+      "n_optimal_inaccurate": 0,
+      "n_infeasible": 0,
+      "n_failed": 0,
+      "failure_dates": [],
+      "mean_ex_ante_vol": 0.052876152525689495,
+      "max_factor_exp": 0.002191118890625801,
+      "p95_factor_exp": 0.0012733635154185737
+    }
+  },
+  "factor_rev_mom_25M": {
+    "n_days": 3271,
+    "gross_sharpe": 0.09551130230379479,
+    "net_sharpe": -0.03853640697229689,
+    "gross_ann_ret": 0.00271704671306989,
+    "net_ann_ret": -0.001095288862020421,
+    "ann_vol": 0.028422184320603734,
+    "max_drawdown": -0.10245675450014724,
+    "ann_turnover": 3.9853558788101506,
+    "total_tc": 0.04569154535261605,
+    "total_borrow": 0.003793175544687127,
+    "gross_per_unit_traded": 0.0006817576135461907,
+    "cost_per_unit_traded": 0.0009565859840422838,
+    "total_unfilled": 6376,
+    "diagnostics": {
+      "n_solves": 3271,
+      "n_optimal": 3270,
+      "n_optimal_inaccurate": 1,
+      "n_infeasible": 0,
+      "n_failed": 0,
+      "failure_dates": [],
+      "mean_ex_ante_vol": 0.012612569781251163,
+      "max_factor_exp": 0.002513284653293574,
+      "p95_factor_exp": 0.0009041396273436554
+    }
+  },
+  "stress_2x_costs_25M": {
+    "n_days": 3271,
+    "gross_sharpe": 1.7669609198782763,
+    "net_sharpe": 0.41406436132422014,
+    "gross_ann_ret": 0.039302053075403354,
+    "net_ann_ret": 0.009146579613286153,
+    "ann_vol": 0.022089753351470426,
+    "max_drawdown": -0.04508741750623346,
+    "ann_turnover": 18.0824574133969,
+    "total_tc": 0.38171489264290387,
+    "total_borrow": 0.009707939478466692,
+    "gross_per_unit_traded": 0.002173490702999544,
+    "cost_per_unit_traded": 0.0016676645642077206,
+    "total_unfilled": 4605,
+    "diagnostics": {
+      "n_solves": 3271,
+      "n_optimal": 3271,
+      "n_optimal_inaccurate": 0,
+      "n_infeasible": 0,
+      "n_failed": 0,
+      "failure_dates": [],
+      "mean_ex_ante_vol": 0.01739033232660172,
+      "max_factor_exp": 0.0027021997248173795,
+      "p95_factor_exp": 0.0013818150015885663
+    }
+  },
+  "net_sharpe_2013_2017": 0.2343147474664278,
+  "pass_2013_2017_sharpe_0_5": false,
+  "research_gates": {
+    "gate_1_rank_ic": {
+      "mean_daily_rank_ic": 0.026341851594955015,
+      "newey_west_t": 17.65145963610665,
+      "nw_lags": 5,
+      "threshold_ic": 0.015,
+      "threshold_t": 3.0,
+      "pass": true
+    },
+    "gate_2_annual_consistency": {
+      "n_test_years": 13,
+      "n_positive_years": 13,
+      "positive_year_frac": 1.0,
+      "threshold_frac": 0.7,
+      "annual_ic": [
+        {
+          "year": 2005,
+          "mean_ic": 0.04098030003886229
+        },
+        {
+          "year": 2006,
+          "mean_ic": 0.03229379582429291
+        },
+        {
+          "year": 2007,
+          "mean_ic": 0.02923353523004137
+        },
+        {
+          "year": 2008,
+          "mean_ic": 0.028960882184038365
+        },
+        {
+          "year": 2009,
+          "mean_ic": 0.03257045763389421
+        },
+        {
+          "year": 2010,
+          "mean_ic": 0.0264954547750006
+        },
+        {
+          "year": 2011,
+          "mean_ic": 0.02939446964496953
+        },
+        {
+          "year": 2012,
+          "mean_ic": 0.011298882345565853
+        },
+        {
+          "year": 2013,
+          "mean_ic": 0.02395182159496731
+        },
+        {
+          "year": 2014,
+          "mean_ic": 0.01757233200171906
+        },
+        {
+          "year": 2015,
+          "mean_ic": 0.031016647835006465
+        },
+        {
+          "year": 2016,
+          "mean_ic": 0.018742725849096822
+        },
+        {
+          "year": 2017,
+          "mean_ic": 0.019652255809820038
+        }
+      ],
+      "pass": true
+    },
+    "gate_3_top500_retention": {
+      "mean_ic_full": 0.026341851594955015,
+      "mean_ic_top500": 0.029994734460221315,
+      "retention_ratio": 1.138672213382521,
+      "threshold_ratio": 0.6,
+      "pass": true
+    },
+    "gate_4_cost_coverage": {
+      "gross_per_unit_traded": 0.0020055955466005363,
+      "cost_per_unit_traded": 0.0009987081166292775,
+      "coverage_ratio": 2.0081898937294986,
+      "threshold_ratio": 2.0,
+      "pass": true
+    },
+    "gate_5_marginal_sharpe_bootstrap": {
+      "sharpe_delta": 1.5065306056607244,
+      "ci_95_low": 0.9336007148793829,
+      "ci_95_high": 2.124140348159947,
+      "block_len": 20,
+      "n_boot": 2000,
+      "pass": true
+    },
+    "all_gates_passed": true
+  },
+  "by_year": [
+    {
+      "year": 2005,
+      "net_ret": 0.27098479519474594,
+      "gross_ret": 0.5072419546375211,
+      "ann_turnover": 151.7147975184015,
+      "avg_holding_days": 6.647876669775938,
+      "avg_gross_exposure": 2.0011532993697654
+    },
+    {
+      "year": 2006,
+      "net_ret": 0.22069268290920885,
+      "gross_ret": 0.3967273990242708,
+      "ann_turnover": 133.76535546449313,
+      "avg_holding_days": 7.551906623008438,
+      "avg_gross_exposure": 2.004332289407507
+    },
+    {
+      "year": 2007,
+      "net_ret": 0.05533554340667468,
+      "gross_ret": 0.18818654657403266,
+      "ann_turnover": 126.13534852140673,
+      "avg_holding_days": 7.586149077910807,
+      "avg_gross_exposure": 1.8985745195984682
+    },
+    {
+      "year": 2008,
+      "net_ret": 0.1950005012266376,
+      "gross_ret": 0.3385859352364593,
+      "ann_turnover": 104.9379873855442,
+      "avg_holding_days": 7.87503052640957,
+      "avg_gross_exposure": 1.6396624088117917
+    },
+    {
+      "year": 2009,
+      "net_ret": 0.13805909120819537,
+      "gross_ret": 0.29787417259984217,
+      "ann_turnover": 115.17518537085076,
+      "avg_holding_days": 8.159604245636187,
+      "avg_gross_exposure": 1.8646506578252553
+    },
+    {
+      "year": 2010,
+      "net_ret": 0.09969528898319546,
+      "gross_ret": 0.2474246588866802,
+      "ann_turnover": 123.40891254990342,
+      "avg_holding_days": 7.976151873816857,
+      "avg_gross_exposure": 1.9530322005567715
+    },
+    {
+      "year": 2011,
+      "net_ret": 0.1415590100966606,
+      "gross_ret": 0.28475074404720324,
+      "ann_turnover": 123.01387617000229,
+      "avg_holding_days": 8.086014775357368,
+      "avg_gross_exposure": 1.9735952783425004
+    },
+    {
+      "year": 2012,
+      "net_ret": 0.11503675148773174,
+      "gross_ret": 0.185158295428562,
+      "ann_turnover": 71.47059217155811,
+      "avg_holding_days": 9.134275523260253,
+      "avg_gross_exposure": 1.2953017474317046
+    },
+    {
+      "year": 2013,
+      "net_ret": 0.06956427122956454,
+      "gross_ret": 0.14457217753896145,
+      "ann_turnover": 72.36171735646163,
+      "avg_holding_days": 7.889771468501988,
+      "avg_gross_exposure": 1.1327726448627302
+    },
+    {
+      "year": 2014,
+      "net_ret": -0.0294275775125179,
+      "gross_ret": 0.06456416797747644,
+      "ann_turnover": 105.48732287535512,
+      "avg_holding_days": 8.523725739660236,
+      "avg_gross_exposure": 1.7840178753978464
+    },
+    {
+      "year": 2015,
+      "net_ret": 0.02907797612443397,
+      "gross_ret": 0.08595382807054563,
+      "ann_turnover": 61.15500226490385,
+      "avg_holding_days": 9.493688339671467,
+      "avg_gross_exposure": 1.1519574045930552
+    },
+    {
+      "year": 2016,
+      "net_ret": -0.015071683954397619,
+      "gross_ret": -0.003493348259697715,
+      "ann_turnover": 14.553651472733375,
+      "avg_holding_days": 9.390222067529358,
+      "avg_gross_exposure": 0.2711548000444287
+    },
+    {
+      "year": 2017,
+      "net_ret": -0.002067016741100103,
+      "gross_ret": -0.00024143248628472058,
+      "ann_turnover": 2.415820246486271,
+      "avg_holding_days": 8.821054827505288,
+      "avg_gross_exposure": 0.04228191041200939
+    }
+  ],
+  "elapsed_seconds": 879.27
+}
