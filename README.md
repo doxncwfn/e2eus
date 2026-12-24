@@ -1,5 +1,8 @@
 # e2eus — Point-in-Time US Equity Ranking & Convex Portfolio Optimization
 
+> **Current Status: Frozen & Stopped at `v4.1` (Vault Unsealed).**
+> The untouched `2024–2025` Vault was unsealed once on the frozen `v4.1` configuration (`primary` Net Sharpe **`-0.659`**, `raw_qhs` **`-0.512`**, `2x` **`-0.966`**; `compustat_shortint` ended `2024-12-31`). Pure `OHLCV + Compustat + Short Interest` research is **closed**. See [docs/reports/FREEZE_SUMMARY.md](docs/reports/FREEZE_SUMMARY.md) for the complete final record.
+
 End-to-end quantitative equity research pipeline built on licensed WRDS/CRSP CIZ (`dsf_v2`), Compustat quarterly fundamentals (`comp.fundq`), and short interest data (`1992–2025`), combining strict point-in-time (PIT) hygiene, purged walk-forward modeling, conic portfolio optimization (`CVXPY` + `Clarabel`), and causal sequence modeling (`PyTorch`).
 
 > **Data Licensing Notice:** Raw WRDS/CRSP/Compustat datasets and derived daily/panel artifacts are **not** tracked in this repository and must remain local under your institutional WRDS license.
@@ -8,7 +11,11 @@ End-to-end quantitative equity research pipeline built on licensed WRDS/CRSP CIZ
 
 ## Key Highlights (`2005–2017` Dev OOS, Locked Test Untouched)
 
-- **Strict Temporal Isolation:** `allow_locked_test=False` blocks all rows `>= 2018-01-01` across Phase 1.5, Phase 2, and Phase 3. Locked Test (`2018–2023`) and Vault (`2024–2025`) remain untouched.
+- **Final Regime Summary (`v4.1` Frozen Engine, `H = 20`, `$25M` AUM, `htb_shortint`, `5 bps` floor):**
+  - `2005–2017` (*Dev*): Gross S **`+1.879`**, Net S **`+1.043`**, 2W TO `30.0x`, Max DD `-12.54%`, FF5+UMD α `+3.33%` (`t=+2.94`).
+  - `2018–2023` (*Contaminated Dev / Post-Mortem*): Gross S **`+0.966`**, Net S **`+0.529`**, 2W TO `17.8x`, Max DD `-7.57%`, FF5+UMD α `+2.02%` (`t=+1.10`).
+  - `2024–2025` (*One-Shot Vault, now unsealed/burned*): Gross S **`-0.168`**, Net S **`-0.659`**, 2W TO `26.9x`, Max DD `-11.83%`, FF5+UMD α `-4.28%` (`t=-1.23`).
+  - Root cause: post-2017 right-tail short-squeeze skew explosion + `y_rank` blindness (`PeIC/SpIC`: `91% → 46% → 29% → 8%`), compounded by `compustat_shortint` ending `2024-12-31`. See [docs/reports/v4_1_decay_diagnosis.md](docs/reports/v4_1_decay_diagnosis.md).
 - **CRSP CIZ Hygiene & Universe:**
   - `dlyprcflg == 'BA'`, prior-day exchange/eligibility carry-forward on `dlydelflg == 'Y'`, and performance-only delisting return fallbacks (`-30%` NYSE/AMEX, `-55%` Nasdaq).
   - Pre-2004 Nasdaq volume adjustments (Gao & Ritter, 2010; Anderson & Dyl, 2005) and Ken French FF48 industry mapping (`Siccodes48.txt`).
@@ -44,9 +51,10 @@ e2eus/
 │   ├── short_interest.py  # Lagged short interest features & htb_shortint flag
 │   ├── features.py        # Causal price/volume/microstructure & residual features
 │   ├── labels.py          # Tradable forward return targets (r_res, y_rank, sigma_h_res)
+│   ├── v4_labels.py       # H=20 open-to-open labels with guaranteed exit_date tracking
 │   ├── pipeline.py        # End-to-end Phase 1 / 1.5 panel builder
 │   ├── signals.py         # Purged walk-forward folds, feature sets, Rank IC, TrialLogger
-│   ├── calibration.py     # Causal mu calibration (252d -> 756d shrinkage prior)
+│   ├── calibration.py     # Causal mu calibration (OLS Fix #1, Robust Rank-IC × MAD, 5d EMA)
 │   ├── optimizer.py       # CVXPY + Clarabel conic optimizer (power-cone market impact)
 │   ├── backtest.py        # Quoted-spread & borrow-aware daily backtest engine
 │   ├── gates.py           # Newey-West t-stats, block bootstrap CIs, & DSR gates
@@ -58,7 +66,13 @@ e2eus/
 │   ├── run_phase2_ablation.py
 │   ├── run_phase2_freeze_audit.py
 │   ├── run_phase3_tcn.py
-│   └── run_v33.py
+│   ├── run_phase4_preunseal_to_lock.py
+│   ├── run_phase4_locked_test.py
+│   ├── run_phase4_postmortem.py
+│   ├── run_v33.py
+│   ├── run_v4_h20.py
+│   ├── run_v4_1_fix.py
+│   └── run_v4_1_vault_oneshot.py
 ├── tests/
 │   ├── test_hygiene.py
 │   ├── test_leakage.py
@@ -66,10 +80,12 @@ e2eus/
 │   ├── test_ablation_hygiene.py
 │   ├── test_optimizer.py
 │   ├── test_backtest.py
-│   └── test_tcn.py
+│   ├── test_tcn.py
+│   ├── test_v4.py
+│   └── test_v4_1.py
 ├── docs/
-│   ├── specs/             # Frozen methodology specs (v2 -> v3.3)
-│   └── reports/           # Audit & ablation reports + trial ledgers
+│   ├── specs/             # Frozen methodology specs (v2 -> v4_0)
+│   └── reports/           # Final reports, INDEX.md, & trial ledgers
 └── reports/               # Generated summary charts
 ```
 
