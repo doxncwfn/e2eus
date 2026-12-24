@@ -317,7 +317,7 @@ def solve_daily_portfolio(
         fw = f_sqrt_h * (b_mat.T @ w_sol)
         dw_v = d_sqrt_h * w_sol
         var_h = float(np.dot(fw, fw) + np.dot(dw_v, dw_v))
-        ex_ante_vol = float(np.sqrt(max(0.0, var_h)) * _ANN_FACTOR_H)
+        ex_ante_vol = float(np.sqrt(max(0.0, var_h)) * np.sqrt(TRADING_DAYS_PER_YEAR / float(horizon)))
         max_exp = float(np.max(np.abs(x_z.T @ w_sol))) if x_z.size > 0 else 0.0
         return SolveResult(
             w=w_sol,
@@ -395,6 +395,8 @@ def run_optimized_backtest(
     linear_cost_decay: float = 0.8,
     htb_col: str = "is_htb",
     opt_linear_cost_mult: float = 1.0,
+    horizon: int = HORIZON,
+    max_name_weight: float = 0.02,
 ) -> tuple[pl.DataFrame, dict[str, Any], dict[str, Any]]:
     """Closed-loop daily optimization + exact Step 1 open-execution backtest.
 
@@ -548,7 +550,7 @@ def run_optimized_backtest(
         )
 
         # 30-factor PCA risk model strictly <= sig_dt
-        b_mat, f_sqrt_h, d_sqrt_h = risk_matrix.compute_pca_risk(sig_dt, pnos)
+        b_mat, f_sqrt_h, d_sqrt_h = risk_matrix.compute_pca_risk(sig_dt, pnos, horizon=horizon)
         x_z = build_zscored_exposure_matrix(beta_v, lmc_v, v60_v, ff48_v, can_open_mask)
 
         c_lin_opt = float(opt_linear_cost_mult) * c_lin
@@ -569,6 +571,8 @@ def run_optimized_backtest(
             aum=aum,
             participation=participation,
             borrow_annual=borrow_annual,
+            max_name_weight=max_name_weight,
+            horizon=horizon,
             linear_cost_decay=linear_cost_decay,
         )
 

@@ -77,9 +77,12 @@ class WalkForwardFold:
 def build_walk_forward_folds(
     first_test_year: int = 2005,
     last_test_year: int = 2017,
+    allow_locked_test: bool = False,
 ) -> list[WalkForwardFold]:
-    """Build 10y rolling train / 2y validation / 1y test annual folds (2005-2017)."""
-    if last_test_year >= 2018:
+    """Build 10y rolling train / 2y validation / 1y test annual folds (Vault >= 2024 permanently blocked)."""
+    if last_test_year >= 2024:
+        raise ValueError(f"Vault period (>= 2024) is permanently locked: last_test_year={last_test_year}")
+    if not allow_locked_test and last_test_year >= 2018:
         raise ValueError(f"Locked test period blocked: last_test_year={last_test_year} >= 2018")
     folds: list[WalkForwardFold] = []
     for idx, ty in enumerate(range(first_test_year, last_test_year + 1)):
