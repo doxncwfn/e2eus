@@ -1,0 +1,85 @@
+{
+  "generated_at_utc": "2026-12-25T05:58:20.136362+00:00",
+  "us_max_date_enforced": "2023-12-31",
+  "figures": [
+    {
+      "figure": "fig1_us_h5_dev_tcn_and_locked_test",
+      "png": "docs/figures/fig1_us_h5_dev_tcn_and_locked_test.png",
+      "svg": "docs/figures/fig1_us_h5_dev_tcn_and_locked_test.svg",
+      "inputs": [
+        "docs/reports/us/artifacts/phase2_freeze/daily_pnl.parquet",
+        "docs/reports/us/artifacts/phase3_tcn/daily_pnl.parquet",
+        "docs/reports/us/artifacts/phase4_locked_test/daily_pnl.parquet",
+        "docs/reports/us/artifacts/phase4_locked_test/yearly_summary.csv"
+      ],
+      "date_bounds": "2005-01-04..2023-12-29",
+      "row_count": 36979
+    },
+    {
+      "figure": "fig2_us_v4_calibration_and_tail_fix",
+      "png": "docs/figures/fig2_us_v4_calibration_and_tail_fix.png",
+      "svg": "docs/figures/fig2_us_v4_calibration_and_tail_fix.svg",
+      "inputs": [
+        "docs/reports/us/artifacts/v4_h20/calibration_diagnostics.csv",
+        "docs/reports/us/artifacts/v4_1_fix/translation_comparison.json",
+        "docs/reports/us/artifacts/v4_1_fix/daily_pnl.parquet",
+        "docs/reports/us/artifacts/v4_h20/daily_pnl.parquet"
+      ],
+      "date_bounds": "2005-01-03..2023-12-29",
+      "row_count": 71715
+    },
+    {
+      "figure": "fig3_crypto_hygiene_audit_and_ex2021",
+      "png": "docs/figures/fig3_crypto_hygiene_audit_and_ex2021.png",
+      "svg": "docs/figures/fig3_crypto_hygiene_audit_and_ex2021.svg",
+      "inputs": [
+        "data/crypto/cache/phase3_summary.json",
+        "data/crypto/cache/v1_0_corrected_summary.json",
+        "data/crypto/cache/v1_1_summary.json",
+        "data/crypto/cache/v1_3_summary.json"
+      ],
+      "date_bounds": "2021-01-01..2025-06-30",
+      "row_count": 4925
+    },
+    {
+      "figure": "fig4_crypto_translation_waterfall_and_evolution",
+      "png": "docs/figures/fig4_crypto_translation_waterfall_and_evolution.png",
+      "svg": "docs/figures/fig4_crypto_translation_waterfall_and_evolution.svg",
+      "inputs": [
+        "docs/reports/crypto/v1_1_lgbm_translation_audit.md",
+        "data/crypto/cache/v1_1_summary.json",
+        "data/crypto/cache/v1_2_summary.json",
+        "data/crypto/cache/v1_3_summary.json"
+      ],
+      "date_bounds": "2021-01-01..2025-06-30",
+      "row_count": 4925
+    },
+    {
+      "figure": "fig5_crypto_vault_hard_kill",
+      "png": "docs/figures/fig5_crypto_vault_hard_kill.png",
+      "svg": "docs/figures/fig5_crypto_vault_hard_kill.svg",
+      "inputs": [
+        "docs/reports/crypto/artifacts_v1_3/daily_pnl.parquet",
+        "docs/reports/crypto/artifacts_vault_oneshot/daily_pnl.parquet",
+        "docs/reports/crypto/artifacts_vault_oneshot/quarterly_summary.csv",
+        "data/crypto/cache/v1_3_vault_summary.json"
+      ],
+      "date_bounds": "2021-01-01..2026-12-23",
+      "row_count": 13040
+    },
+    {
+      "figure": "fig6_cross_market_synthesis",
+      "png": "docs/figures/fig6_cross_market_synthesis.png",
+      "svg": "docs/figures/fig6_cross_market_synthesis.svg",
+      "inputs": [
+        "docs/reports/us/artifacts/phase2_freeze/daily_pnl.parquet",
+        "docs/reports/us/artifacts/phase4_locked_test/daily_pnl.parquet",
+        "docs/reports/us/artifacts/v4_1_fix/daily_pnl.parquet",
+        "data/crypto/cache/v1_3_summary.json",
+        "data/crypto/cache/v1_3_vault_summary.json"
+      ],
+      "date_bounds": "US 2005..2023 | Crypto 2021..2026",
+      "row_count": 47800
+    }
+  ]
+}
