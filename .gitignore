@@ -10,6 +10,12 @@ docs/reports/artifacts/**/*.parquet
 docs/reports/artifacts/**/*.csv
 docs/reports/artifacts/phase3_tcn/
 docs/reports/scratches/
+docs/reports/us/artifacts/**/*.parquet
+docs/reports/us/artifacts/**/*.csv
+docs/reports/us/artifacts/phase3_tcn/
+docs/reports/us/scratches/
+docs/reports/crypto/artifacts*/**/*.parquet
+docs/reports/crypto/artifacts*/**/*.csv
 
 # Python / tooling artifacts
 __pycache__/
