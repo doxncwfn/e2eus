@@ -16,6 +16,8 @@ docs/reports/us/artifacts/phase3_tcn/
 docs/reports/us/scratches/
 docs/reports/crypto/artifacts*/**/*.parquet
 docs/reports/crypto/artifacts*/**/*.csv
+docs/reports/cn/artifacts*/**/*.parquet
+docs/reports/cn/artifacts*/**/*.csv
 
 # Python / tooling artifacts
 __pycache__/
