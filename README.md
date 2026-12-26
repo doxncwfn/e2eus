@@ -30,24 +30,21 @@
 ## Flagship Figures
 
 ### 1. US Equities (`H = 5`): `2005–2017` Dev (`10.58x` / `8.29x`) vs. `2018–2023` Locked Test (`FAIL`)
-![US Equities H=5 Dev vs Locked Test](docs/figures/fig1_us_h5_dev_tcn_and_locked_test.png)
+![US Equities H=5 Dev vs Locked Test](docs/figures/us/h5_dev_vs_locked_test.png)
 
 ### 2. US Equities (`H = 20`): Fixing OLS Outlier Freezes & Short-Tail Concentration (`v4.0 → v4.1`)
-![US Equities v4.0 to v4.1 Fixes](docs/figures/fig2_us_v4_calibration_and_tail_fix.png)
+![US Equities v4.0 to v4.1 Fixes](docs/figures/us/v4_calibration_and_tail_fix.png)
 
 ### 3. Crypto Perps: Step 0 Hygiene Audit (`+2 ms` Jitter & `62` Zombies) & Ex-2021 Reality Check
-![Crypto Hygiene Audit and Ex-2021 Reality Check](docs/figures/fig3_crypto_hygiene_audit_and_ex2021.png)
+![Crypto Hygiene Audit and Ex-2021 Reality Check](docs/figures/crypto/hygiene_audit_and_ex2021.png)
 
 ### 4. Crypto One-Shot Untouched Vault (`2025-07..2026-12`): Anatomy of a `HARD KILL`
-![Crypto One-Shot Vault HARD KILL](docs/figures/fig5_crypto_vault_hard_kill.png)
+![Crypto One-Shot Vault HARD KILL](docs/figures/crypto/vault_hard_kill.png)
 
-### 5. China A-Shares `CSI 1000` (`v1.1`, `2017–2026`): Dev `13/13` & Untouched One-Shot Vault (`+5.34%/yr`, `IR +0.97`)
-![China A-Share CSI 1000 v1.1 PnL and Vault](docs/figures/fig7_cn_csi1000_pnl_and_vault.png)
+### 5. China A-Shares `CSI 1000` (`v2.0a.1` Frozen, `2017–2026`): Intraday `5m` + Multi-Horizon + Fill/Lot Realism
+![China A-Share CSI 1000 v2.0a.1 PnL and Realism](docs/figures/cn/csi1000_v2_0a1_pnl_realism.png)
 
-### 6. China A-Shares `CSI 1000` (`v2.0a.1` Frozen, `2017–2026`): Intraday `5m` + Multi-Horizon + Fill/Lot Realism
-![China A-Share CSI 1000 v2.0a.1 PnL and Realism](docs/figures/fig8_cn_v2_0a1_pnl_and_realism.png)
-
-*(All 8 figures—including US `H=5` TCN Kill Gate & Locked Test, Crypto Translation Waterfall, and Cross-Market Synthesis—are in [docs/figures/](docs/figures/).)*
+*(All 5 flagship figures are organized under [docs/figures/](docs/figures/) by track: `us/`, `crypto/`, `cn/`.)*
 
 ---
 
@@ -80,7 +77,7 @@ e2eus/
 ├── docs/
 │   ├── specs/           # Frozen specs (us/, crypto/, cn/)
 │   ├── reports/         # us/, crypto/, cn/, and trial ledgers (.jsonl)
-│   └── figures/         # 7 publication-grade figures (300 DPI PNG + SVG) + figure_manifest.json
+│   └── figures/         # 5 flagship 300 DPI PNGs grouped by track (us/, crypto/, cn/)
 └── pyproject.toml
 ```
 
