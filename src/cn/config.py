@@ -145,3 +145,39 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
     "microstructure": MICRO_FEATURES,
     "size": SIZE_FEATURES,
 }
+
+# ---------------------------------------------------------------------------
+# v2.0a Zero-Token Survivorship-Free Paths & Intraday 5m Constants
+# (Appended without altering any frozen v1.0/v1.1 constants)
+# ---------------------------------------------------------------------------
+VALUATION_PIT_PATH = CACHE_DIR / "cn_valuation_pit_2014_2026.parquet"
+STOCK_BASIC_PATH = CACHE_DIR / "cn_stock_basic_2026.parquet"
+INTRADAY_5M_PATH = CACHE_DIR / "cn_intraday_5m_features_2014_2026.parquet"
+INTRADAY_MANIFEST_PATH = CACHE_DIR / "dwjoeikr_ingest_manifest.json"
+
+CRYUSHIO_HF_BASE = "https://huggingface.co/datasets/CryUshio/ashare-market-base/resolve/main"
+DWJOEIKR_HF_BASE = "https://huggingface.co/datasets/dwjoeikr/cn-ashare-1min/resolve/main"
+DWJOEIKR_HF_API = "https://huggingface.co/api/datasets/dwjoeikr/cn-ashare-1min/tree/main"
+
+INTRADAY_RAW_FEATURES: tuple[str, ...] = (
+    "open_30m_ret",
+    "close_30m_ret",
+    "midday_ret",
+    "intraday_rv_5m",
+    "intraday_rv_jump",
+    "first_30m_vol_share",
+    "afternoon_vol_share",
+    "vwap_skew_5m",
+    "signed_vol_imb_5m",
+    "close_to_vwap_last30m",
+)
+INTRADAY_MA5_SOURCES: tuple[str, ...] = (
+    "open_30m_ret",
+    "close_30m_ret",
+    "intraday_rv_jump",
+    "afternoon_vol_share",
+    "signed_vol_imb_5m",
+)
+INTRADAY_MA5_FEATURES: tuple[str, ...] = tuple(f"{c}_ma5" for c in INTRADAY_MA5_SOURCES)
+INTRADAY_FEATURES: tuple[str, ...] = INTRADAY_RAW_FEATURES + INTRADAY_MA5_FEATURES
+assert len(INTRADAY_FEATURES) == 15, f"Expected 15 intraday features, got {len(INTRADAY_FEATURES)}"
