@@ -8,13 +8,13 @@ import numpy as np
 import polars as pl
 import pytest
 
-from cn.calibration import (
+from cn.alpha.calibration import (
     calibrate_mu_robust_causal,
     smooth_signal_ema_causal,
     standardize_z_clipped_day,
 )
 from cn.config import VAULT_START
-from cn.signals import build_cn_annual_folds, purge_split_df
+from cn.alpha.signals import build_cn_annual_folds, purge_split_df
 
 
 def _make_weekdays(start: date, n_days: int) -> list[date]:

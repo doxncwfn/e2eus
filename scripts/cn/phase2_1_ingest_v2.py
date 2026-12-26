@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from cn.config import REPORTS_DIR
-from cn.ingest_v2 import (
+from cn.data.ingest_v2 import (
     audit_rule_limits_vs_dolthub,
     get_target_symbols,
     ingest_cryushio_valuation,

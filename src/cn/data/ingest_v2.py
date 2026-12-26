@@ -32,8 +32,8 @@ from cn.config import (
     VALUATION_PIT_PATH,
     WARMUP_START,
 )
-from cn.intraday import add_intraday_causal_ma5, aggregate_1m_to_daily_5m_features
-from cn.universe import compute_price_limits
+from cn.data.intraday import add_intraday_causal_ma5, aggregate_1m_to_daily_5m_features
+from cn.data.universe import compute_price_limits
 
 OVERLAP_CUTOFF = date(2026, 8, 1)
 SHARD_RANGE_RE = re.compile(r"^((?:SH|SZ)\d{6})-((?:SH|SZ)\d{6})\.parquet$")

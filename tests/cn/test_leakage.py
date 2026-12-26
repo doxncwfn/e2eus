@@ -9,9 +9,9 @@ import polars as pl
 import pytest
 
 from cn.config import ALL_FEATURES
-from cn.features import add_cross_sectional_gauss_rank, compute_cn_features
-from cn.labels import compute_cn_exposures
-from cn.universe import build_cn_universe
+from cn.alpha.features import add_cross_sectional_gauss_rank, compute_cn_features
+from cn.alpha.labels import compute_cn_exposures
+from cn.data.universe import build_cn_universe
 
 
 def _make_weekdays(start: date, n_days: int) -> list[date]:

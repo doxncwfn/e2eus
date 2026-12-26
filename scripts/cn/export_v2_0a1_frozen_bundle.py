@@ -30,13 +30,13 @@ from cn.config import (
     INTRADAY_RAW_FEATURES,
     RAW_PANEL_PATH,
 )
-from cn.features import compute_cn_features
-from cn.labels import compute_cn_exposures, compute_cn_forward_returns, residualize_cn_targets
-from cn.loader import load_cn_panel
-from cn.optimizer import compute_cs_half_spread
-from cn.signals import compute_daily_ic_metrics, get_cn_feature_matrix, purge_split_df
-from cn.universe import build_cn_universe
-from cn.v2_pipeline import (
+from cn.alpha.features import compute_cn_features
+from cn.alpha.labels import compute_cn_exposures, compute_cn_forward_returns, residualize_cn_targets
+from cn.data.loader import load_cn_panel
+from cn.sim.optimizer import compute_cs_half_spread
+from cn.alpha.signals import compute_daily_ic_metrics, get_cn_feature_matrix, purge_split_df
+from cn.data.universe import build_cn_universe
+from cn.alpha.v2_pipeline import (
     apply_track1a_lite_overlay,
     attach_intraday_features_causal,
     build_multi_horizon_blends,

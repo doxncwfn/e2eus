@@ -10,12 +10,12 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-from cn.backtest import (
+from cn.sim.backtest import (
     run_cn_backtest,
     run_cn_equal_weight_baseline,
     summarize_cn_backtest,
 )
-from cn.calibration import calibrate_mu_robust_causal, smooth_signal_ema_causal
+from cn.alpha.calibration import calibrate_mu_robust_causal, smooth_signal_ema_causal
 from cn.config import (
     BENCHMARK_PATH,
     CACHE_DIR,
@@ -27,9 +27,9 @@ from cn.config import (
     TRIALS_LOG_PATH,
     VAULT_START,
 )
-from cn.loader import assert_vault_locked
-from cn.optimizer import CnReturnMatrix, compute_cs_half_spread
-from cn.signals import CnTrialLogger, compute_daily_ic_metrics
+from cn.data.loader import assert_vault_locked
+from cn.sim.optimizer import CnReturnMatrix, compute_cs_half_spread
+from cn.alpha.signals import CnTrialLogger, compute_daily_ic_metrics
 
 
 def _prepare_signal_panel(

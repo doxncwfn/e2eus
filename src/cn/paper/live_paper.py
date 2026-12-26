@@ -20,8 +20,8 @@ import lightgbm as lgb
 import numpy as np
 import polars as pl
 
-from cn.backtest import _apply_open_execution
-from cn.calibration import (
+from cn.sim.backtest import _apply_open_execution
+from cn.alpha.calibration import (
     calibrate_mu_robust_causal,
     smooth_signal_ema_causal,
     standardize_z_clipped_day,
@@ -33,27 +33,27 @@ from cn.config import (
     INTRADAY_RAW_FEATURES,
     TRADING_DAYS_PER_YEAR,
 )
-from cn.features import compute_cn_features
-from cn.intraday import add_intraday_causal_ma5
-from cn.labels import compute_cn_exposures
-from cn.live_feeds import (
+from cn.alpha.features import compute_cn_features
+from cn.data.intraday import add_intraday_causal_ma5
+from cn.alpha.labels import compute_cn_exposures
+from cn.paper.live_feeds import (
     StaleFeedError,
     fetch_csi1000_constituents_live,
     fetch_tencent_daily_batch,
     fetch_tencent_m5_batch,
     validate_live_freshness,
 )
-from cn.optimizer import (
+from cn.sim.optimizer import (
     CnReturnMatrix,
     build_cn_neutrality_matrix,
     compute_cn_cost_vectors,
     compute_cs_half_spread,
     solve_cn_index_enhanced,
 )
-from cn.realism import prune_target_weights_topk
-from cn.signals import get_cn_feature_matrix
-from cn.universe import build_cn_universe
-from cn.v2_pipeline import attach_intraday_features_causal
+from cn.sim.realism import prune_target_weights_topk
+from cn.alpha.signals import get_cn_feature_matrix
+from cn.data.universe import build_cn_universe
+from cn.alpha.v2_pipeline import attach_intraday_features_causal
 
 CST = timezone(timedelta(hours=8))
 FROZEN_FEATURE_COLS: tuple[str, ...] = ALL_FEATURES + INTRADAY_FEATURES

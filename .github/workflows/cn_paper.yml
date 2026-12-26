@@ -68,7 +68,7 @@ jobs:
           if [ -n "${{ github.event.inputs.target_date }}" ]; then
             EXTRA_ARG="--target-date ${{ github.event.inputs.target_date }}"
           fi
-          uv run python -m cn.live_paper \
+          uv run python -m cn.paper.live_paper \
             --models-dir _paper_models \
             --state-dir _paper_state \
             --ledger-dir _ledger_worktree/docs/reports/cn/paper \

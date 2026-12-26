@@ -13,8 +13,8 @@ import polars as pl
 import pytest
 
 from cn.config import ALL_FEATURES, INTRADAY_FEATURES, INTRADAY_RAW_FEATURES
-from cn.live_feeds import StaleFeedError, compute_5m_features_from_tencent_bars
-from cn.live_paper import (
+from cn.paper.live_feeds import StaleFeedError, compute_5m_features_from_tencent_bars
+from cn.paper.live_paper import (
     _execute_indie_lots,
     evaluate_live_kill_gates,
     execute_paper_day_from_data,

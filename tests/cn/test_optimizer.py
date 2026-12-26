@@ -7,7 +7,7 @@ from datetime import date
 import numpy as np
 import pytest
 
-from cn.optimizer import (
+from cn.sim.optimizer import (
     build_cn_neutrality_matrix,
     compute_cn_cost_vectors,
     solve_cn_index_enhanced,

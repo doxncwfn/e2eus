@@ -19,8 +19,8 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-from cn.backtest import run_cn_backtest, summarize_cn_backtest
-from cn.calibration import (
+from cn.sim.backtest import run_cn_backtest, summarize_cn_backtest
+from cn.alpha.calibration import (
     calibrate_mu_robust_causal,
     smooth_signal_ema_causal,
     standardize_z_clipped_day,
@@ -37,12 +37,12 @@ from cn.config import (
     TRIALS_LOG_PATH,
     VAULT_START,
 )
-from cn.labels import compute_cn_exposures
-from cn.loader import load_cn_panel
-from cn.optimizer import CnReturnMatrix, compute_cs_half_spread
-from cn.signals import CnTrialLogger, compute_daily_ic_metrics
-from cn.universe import build_cn_universe
-from cn.v2_pipeline import apply_track1a_lite_overlay, build_multi_horizon_blends
+from cn.alpha.labels import compute_cn_exposures
+from cn.data.loader import load_cn_panel
+from cn.sim.optimizer import CnReturnMatrix, compute_cs_half_spread
+from cn.alpha.signals import CnTrialLogger, compute_daily_ic_metrics
+from cn.data.universe import build_cn_universe
+from cn.alpha.v2_pipeline import apply_track1a_lite_overlay, build_multi_horizon_blends
 
 BT_COLS = [
     "trade_date", "symbol", "adj_open", "adj_close", "is_suspended",

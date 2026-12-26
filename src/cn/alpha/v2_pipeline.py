@@ -9,13 +9,13 @@ import numpy as np
 import polars as pl
 from scipy.stats import norm, rankdata
 
-from cn.calibration import standardize_z_clipped_day
+from cn.alpha.calibration import standardize_z_clipped_day
 from cn.config import (
     INTRADAY_5M_PATH,
     INTRADAY_FEATURES,
     VALUATION_PIT_PATH,
 )
-from cn.signals import CnFold, build_cn_annual_folds
+from cn.alpha.signals import CnFold, build_cn_annual_folds
 
 
 def build_all_11_folds(max_vault_dt: date) -> list[CnFold]:

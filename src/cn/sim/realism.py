@@ -8,7 +8,7 @@ from typing import Any, Literal
 import numpy as np
 import polars as pl
 
-from cn.backtest import _apply_open_execution, _build_day_lookup, _slice_by_date
+from cn.sim.backtest import _apply_open_execution, _build_day_lookup, _slice_by_date
 from cn.config import (
     DEFAULT_AUM,
     DEFAULT_ETA,
@@ -18,8 +18,8 @@ from cn.config import (
     MAX_PARTICIPATION,
     VAULT_START,
 )
-from cn.loader import assert_vault_locked
-from cn.optimizer import (
+from cn.data.loader import assert_vault_locked
+from cn.sim.optimizer import (
     CnOptDiagnostics,
     CnReturnMatrix,
     build_cn_neutrality_matrix,

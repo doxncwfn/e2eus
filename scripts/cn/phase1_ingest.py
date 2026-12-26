@@ -26,16 +26,16 @@ from cn.config import (
     REPORTS_DIR,
     VAULT_START,
 )
-from cn.features import add_cross_sectional_gauss_rank, compute_cn_features
-from cn.ingest import (
+from cn.alpha.features import add_cross_sectional_gauss_rank, compute_cn_features
+from cn.data.ingest import (
     build_raw_cn_panel,
     download_and_extract_qlib,
     download_csi1000_weights,
     read_qlib_instruments,
 )
-from cn.labels import compute_cn_exposures, compute_cn_forward_returns, residualize_cn_targets
-from cn.loader import assert_vault_locked, drop_vault_exit_labels, load_cn_panel
-from cn.universe import build_cn_universe
+from cn.alpha.labels import compute_cn_exposures, compute_cn_forward_returns, residualize_cn_targets
+from cn.data.loader import assert_vault_locked, drop_vault_exit_labels, load_cn_panel
+from cn.data.universe import build_cn_universe
 
 
 def run_audit(

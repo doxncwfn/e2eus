@@ -15,7 +15,7 @@ from scipy.stats import spearmanr
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 
-from cn.calibration import standardize_z_clipped_day
+from cn.alpha.calibration import standardize_z_clipped_day
 from cn.config import ALL_FEATURES, DEFAULT_HORIZON, TRADING_DAYS_PER_YEAR, VAULT_START
 
 

@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-from cn.calibration import (
+from cn.alpha.calibration import (
     calibrate_mu_robust_causal,
     smooth_signal_ema_causal,
     standardize_z_clipped_day,
@@ -27,9 +27,9 @@ from cn.config import (
     TRIALS_LOG_PATH,
     VAULT_START,
 )
-from cn.labels import compute_cn_forward_returns, residualize_cn_targets
-from cn.loader import assert_vault_locked, drop_vault_exit_labels
-from cn.signals import (
+from cn.alpha.labels import compute_cn_forward_returns, residualize_cn_targets
+from cn.data.loader import assert_vault_locked, drop_vault_exit_labels
+from cn.alpha.signals import (
     CnTrialLogger,
     build_cn_annual_folds,
     build_zero_ml_baselines,

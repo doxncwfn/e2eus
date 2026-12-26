@@ -8,10 +8,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-from cn.calibration import calibrate_mu_robust_causal, standardize_z_clipped_day
+from cn.alpha.calibration import calibrate_mu_robust_causal, standardize_z_clipped_day
 from cn.config import INTRADAY_FEATURES, INTRADAY_RAW_FEATURES
-from cn.intraday import add_intraday_causal_ma5, aggregate_1m_to_daily_5m_features
-from cn.labels import compute_cn_exposures, residualize_cn_targets
+from cn.data.intraday import add_intraday_causal_ma5, aggregate_1m_to_daily_5m_features
+from cn.alpha.labels import compute_cn_exposures, residualize_cn_targets
 
 
 def _make_weekdays(start: date, n_days: int) -> list[date]:
@@ -265,7 +265,7 @@ def test_v2_qr_residualization_and_mh_blend_prefix_invariance() -> None:
 
 
 def test_track1a_overlay_and_attach_intraday_prefix_invariance() -> None:
-    from cn.v2_pipeline import (
+    from cn.alpha.v2_pipeline import (
         apply_track1a_lite_overlay,
         attach_intraday_features_causal,
     )

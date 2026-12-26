@@ -20,8 +20,8 @@ from cn.config import (
     TRADING_DAYS_PER_YEAR,
     VAULT_START,
 )
-from cn.loader import assert_vault_locked
-from cn.optimizer import (
+from cn.data.loader import assert_vault_locked
+from cn.sim.optimizer import (
     CnOptDiagnostics,
     CnReturnMatrix,
     build_cn_neutrality_matrix,

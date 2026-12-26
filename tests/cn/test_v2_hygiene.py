@@ -15,8 +15,8 @@ from cn.config import (
     INTRADAY_FEATURES,
     VALUATION_PIT_PATH,
 )
-from cn.optimizer import solve_cn_index_enhanced
-from cn.universe import build_cn_universe, compute_price_limits
+from cn.sim.optimizer import solve_cn_index_enhanced
+from cn.data.universe import build_cn_universe, compute_price_limits
 
 
 def _make_weekdays(start: date, n_days: int) -> list[date]:

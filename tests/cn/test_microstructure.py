@@ -8,8 +8,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from cn.backtest import _apply_open_execution, run_cn_equal_weight_baseline
-from cn.optimizer import compute_cn_cost_vectors, get_stamp_duty_sell
+from cn.sim.backtest import _apply_open_execution, run_cn_equal_weight_baseline
+from cn.sim.optimizer import compute_cn_cost_vectors, get_stamp_duty_sell
 
 
 def test_stamp_duty_regime_switch_2023_08_28() -> None:
