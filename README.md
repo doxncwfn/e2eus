@@ -1,6 +1,6 @@
 # e2eus — Point-in-Time Cross-Sectional Alpha & Conic Portfolio Optimization (US Equities, Crypto Perpetuals & China A-Shares)
 
-> **Thesis:** A production-rigor quantitative research framework testing whether public daily/8h OHLCV + accounting/exchange-summary data can sustain alpha net of realistic transaction costs across **US Equities (`src/e2eus`, `1993–2023`)**, **Binance USD-M Perpetuals (`src/crypto`, `2020–2026`)**, and **China A-Shares `CSI 1000` (`src/cn`, `2015–2026`)**. US (`-0.02` Sharpe) and Crypto (`-1.95` Sharpe) hit hard structural ceilings in modern out-of-sample regimes, while **China A-Shares `CSI 1000` Long-Only Index-Enhanced (`v1.1`, `T+1` / `涨跌停` / `10/5 bps` stamp duty, `opt_c=1.0`, `0` Clarabel fails)** passed **`13/13` Dev gates (`+11.26%/yr`, `IR +2.46`)** and held **positive, factor-neutral excess return on the untouched `2.5y` one-shot Vault (`+5.34%/yr`, `IR +0.97`, `+13.79%` cum excess, `2x` cost `IR +0.73`)**.
+> **Thesis:** A production-rigor quantitative research framework testing whether public daily/8h OHLCV + accounting/exchange-summary data can sustain alpha net of realistic transaction costs across **US Equities (`src/e2eus`, `1993–2023`)**, **Binance USD-M Perpetuals (`src/crypto`, `2020–2026`)**, and **China A-Shares `CSI 1000` (`src/cn`, `2015–2026`)**. US (`-0.02` Sharpe) and Crypto (`-1.95` Sharpe) hit hard structural ceilings in modern out-of-sample regimes, while **China A-Shares `CSI 1000` Long-Only Index-Enhanced (`v1.1` → frozen `v2.0a.1`, `T+1` / `涨跌停` / `10/5 bps` stamp duty, `opt_c=1.0`, `0` Clarabel fails)** passed **`13/13` Dev gates in `v1.1` (`IR +2.46`)**, held positive excess on the untouched `2.5y` one-shot Vault (`+5.34%/yr`, `IR +0.97`), and after adding survivorship-free `CryUshio` PIT hygiene + `dwjoeikr` `5m` intraday features + multi-horizon `H=5/10/20` (`v2.0a.1`, **`track2_mh_eq_e5_l16`**) reached **`+15.50%/yr`, `IR +3.61`, `DD -3.78%` on Dev** and **`+8.88%/yr`, `IR +1.75`, `DD -6.05%` on Contaminated Dev** (`2x` cost `IR +1.63`, `vwap` `IR +1.46`, `3M RMB` `100`-share lots `IR +1.70`) — now frozen for **`2027-01+` forward paper trading** on GitHub Actions.
 
 ---
 
@@ -19,8 +19,11 @@
 | **Crypto Perps** (`H=3`) | `2025-07..2026-12` (*One-Shot Vault*) | Frozen `v1.3` (`1,806/0/0/0` opt) | -1.18 | **-1.95** | -1.23 | -58.9% | 1.02% | **HARD KILL** |
 | **CN `CSI 1000`** (`H=5`, *Index-Enh*) | `2017–2024H1` (*Dev OOS, `13.4x` TO*) | `v1.1` (`LGBM Rank`, `w=0.5%`, `lam=8`) | +14.53%* | **+2.46**† | **+1.83**† | -4.64%‡ | `|β| 0.0003` | **Dev `13/13`** |
 | **CN `CSI 1000`** (`H=5`, *Index-Enh*) | `2024-07..2026-12` (*One-Shot Vault*) | Frozen `v1.1` (`+48.2%` vs `+29.5%`) | +7.61%* | **+0.97**† | **+0.73**† | -7.97%‡ | `|β| 0.0002` | **POSITIVE** |
+| **CN `CSI 1000`** (`MH`, *Index-Enh*) | `2017–2024H1` (*Dev OOS, `11.1x` TO*) | `v2.0a.1` (`51f`, `EMA=5`, `lam=16`) | +15.50%* | **+3.61**† | **+2.95**† | -3.78%‡ | `K=20 PCA` | **FROZEN** |
+| **CN `CSI 1000`** (`MH`, *Index-Enh*) | `2024-07..2026-12` (*Contam Dev*) | `v2.0a.1` (`vwap +1.46`, `3M +1.70`) | +8.88%* | **+1.75**† | **+1.63**† | -6.05%‡ | `0 fails` | **Gates `6/7`** |
+| **CN `CSI 1000`** (`MH`, *Paper*) | `2027-01+` (*True Untouched OOS*) | Frozen `v2.0a.1` (GH Actions cron) | — | — | — | — | — | **LIVE** (`paper-ledger`) |
 
-*\*Annualized gross excess return vs. `SH000852` · †Net Information Ratio (excess over `SH000852`) · ‡Max Active Drawdown.*
+*\*Annualized excess return vs. `SH000852` (gross for `v1.1`; net for `v2.0a.1`) · †Net Information Ratio (excess over `SH000852`) · ‡Max Active Drawdown. `2024-07..2026-12` was unsealed once in `v1.1` and is permanently labeled **Contaminated Dev** for `v2.0a`+; forward paper trading (`2027-01+`) is the true untouched OOS gate.*
 
 ---
 
@@ -41,7 +44,10 @@
 ### 5. China A-Shares `CSI 1000` (`v1.1`, `2017–2026`): Dev `13/13` & Untouched One-Shot Vault (`+5.34%/yr`, `IR +0.97`)
 ![China A-Share CSI 1000 v1.1 PnL and Vault](docs/figures/fig7_cn_csi1000_pnl_and_vault.png)
 
-*(All 7 figures—including US `H=5` TCN Kill Gate & Locked Test, Crypto Translation Waterfall, and Cross-Market Synthesis—are in [docs/figures/](docs/figures/).)*
+### 6. China A-Shares `CSI 1000` (`v2.0a.1` Frozen, `2017–2026`): Intraday `5m` + Multi-Horizon + Fill/Lot Realism
+![China A-Share CSI 1000 v2.0a.1 PnL and Realism](docs/figures/fig8_cn_v2_0a1_pnl_and_realism.png)
+
+*(All 8 figures—including US `H=5` TCN Kill Gate & Locked Test, Crypto Translation Waterfall, and Cross-Market Synthesis—are in [docs/figures/](docs/figures/).)*
 
 ---
 
@@ -61,15 +67,15 @@ e2eus/
 ├── src/
 │   ├── e2eus/           # US Equities PIT pipeline, QR labels, calibration, Clarabel optimizer, TCN
 │   ├── crypto/          # Binance USD-M 926-symbol S3 ingest, 41 causal features, WStd, Clarabel backtest
-│   └── cn/              # China A-share CSI 1000 Qlib+DoltHub ingest, 36 features, T+1/limit-up-down Clarabel
+│   └── cn/              # China A-share CSI 1000 Qlib+CryUshio+dwjoeikr, 51f, T+1/limits, live paper
 ├── tests/
 │   ├── us/              # Prefix-invariance, leakage, hygiene, optimizer, TCN, v4.0/v4.1 tests
 │   ├── crypto/          # Funding jitter/causality, zombie/gap reset, zero-vol guard, WStd, opt_c tests
-│   └── cn/              # Vault lock, board/date limits, T+1, self-financing, rtol=1e-12 leakage, Clarabel
+│   └── cn/              # Vault lock, limits, T+1, rtol=1e-12 leakage, realism lots, live paper (30 tests)
 ├── scripts/
 │   ├── us/              # Phase 1–4, v4.0, v4.1 runners
 │   ├── crypto/          # Phase 1–3, funding patch, v1.0–v1.3, one-shot Vault runners
-│   ├── cn/              # Phase 1–4, v1.1 sweep, one-shot Vault, CN figure generator
+│   ├── cn/              # Phase 1–4, v1.1, v2.0a/v2.0a.1, Phase 2.5 realism, frozen bundle exporter
 │   └── generate_publication_figures.py
 ├── docs/
 │   ├── specs/           # Frozen specs (us/, crypto/, cn/)
@@ -86,6 +92,9 @@ Requires Python `3.12` and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
+
+# Run full CN verification suite (30 tests: hygiene, leakage, realism lots, live paper)
+uv run pytest tests/cn/ -v
 
 # Run full crypto + US verification suite (25 tests: causality, hygiene, optimizer, WStd, opt_c)
 uv run pytest tests/crypto/ tests/us/test_v4_1.py tests/us/test_v4.py tests/us/test_optimizer.py -v
