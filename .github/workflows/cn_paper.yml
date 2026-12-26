@@ -1,0 +1,90 @@
+name: CN v2.0a.1 Forward Paper Trading
+
+on:
+  schedule:
+    # Mon-Fri 16:15 UTC+8 (08:15 UTC) primary post-close slot
+    - cron: "15 8 * * 1-5"
+    # Mon-Fri 19:00 UTC+8 (11:00 UTC) idempotent backup retry slot
+    - cron: "0 11 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: "Optional YYYY-MM-DD override (defaults to today UTC+8)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cn-paper-trading
+  cancel-in-progress: false
+
+jobs:
+  paper-trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout main code
+        uses: actions/checkout@v4
+
+      - name: Setup uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Restore frozen models and rolling state from GitHub Releases
+        run: |
+          mkdir -p _paper_models _paper_state
+          gh release download cn-v2-0a1-frozen-models -p "v2_0a1_models_20261221.tar.gz" -D _paper_models --clobber
+          tar -xzf _paper_models/v2_0a1_models_20261221.tar.gz -C _paper_models
+          gh release download cn-v2-0a1-rolling-state -p "v2_0a1_rolling_state.tar.gz" -D _paper_state --clobber
+          tar -xzf _paper_state/v2_0a1_rolling_state.tar.gz -C _paper_state
+
+      - name: Checkout dedicated paper-ledger branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin paper-ledger >/dev/null 2>&1; then
+            git fetch origin paper-ledger
+            git worktree add _ledger_worktree origin/paper-ledger
+          else
+            git worktree add --detach _ledger_worktree
+            (cd _ledger_worktree && git checkout --orphan paper-ledger && git rm -rf . >/dev/null 2>&1 || true)
+          fi
+          mkdir -p _ledger_worktree/docs/reports/cn/paper
+
+      - name: Run daily frozen paper-trading step
+        run: |
+          EXTRA_ARG=""
+          if [ -n "${{ github.event.inputs.target_date }}" ]; then
+            EXTRA_ARG="--target-date ${{ github.event.inputs.target_date }}"
+          fi
+          uv run python -m cn.live_paper \
+            --models-dir _paper_models \
+            --state-dir _paper_state \
+            --ledger-dir _ledger_worktree/docs/reports/cn/paper \
+            $EXTRA_ARG
+
+      - name: Upload updated rolling state and commit ledger if changed
+        run: |
+          cd _ledger_worktree
+          if [ -n "$(git status --porcelain docs/reports/cn/paper)" ]; then
+            tar -czf ../v2_0a1_rolling_state.tar.gz -C ../_paper_state \
+              rolling_daily_300d.parquet rolling_bench_300d.parquet rolling_oof_750d.parquet state_meta.json
+            gh release upload cn-v2-0a1-rolling-state ../v2_0a1_rolling_state.tar.gz --clobber
+            git add docs/reports/cn/paper
+            DT=$(tail -n 1 docs/reports/cn/paper/equity.csv | cut -d',' -f1)
+            git commit -m "chore(cn-paper): record frozen v2.0a.1 ledger for ${DT}"
+            git push origin HEAD:refs/heads/paper-ledger
+          else
+            echo "No ledger changes (holiday or already logged)."
+          fi
