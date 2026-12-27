@@ -55,9 +55,12 @@ def clean_zombie_and_mark_segments(
                     .over("symbol")
                 ).alias("__z_run__")
             )
-            .with_columns(pl.len().over(["symbol", "__z_run__"]).alias("__z_len__"))
-            .filter(~(pl.col("__is_z__") & (pl.col("__z_len__") >= int(gap_bars))))
-            .drop(["__is_z__", "__z_run__", "__z_len__"])
+            # Strictly causal backward consecutive zero-volume count (never peeks ahead into future bars!)
+            .with_columns(
+                (pl.int_range(0, pl.len()).over(["symbol", "__z_run__"]) + 1).alias("__z_cum__")
+            )
+            .filter(~(pl.col("__is_z__") & (pl.col("__z_cum__") >= int(gap_bars))))
+            .drop(["__is_z__", "__z_run__", "__z_cum__"])
         )
     else:
         cleaned = ordered

@@ -426,6 +426,15 @@ async def _download_symbol_core_async(
         )
         if p is not None
     ]
+    # Fetch REST funding tail for dates not yet published in monthly S3 zips (incl. prev-day 16:00 UTC boundary)
+    if tail_set:
+        tail_min = min(tail_set) - timedelta(days=1)
+        tail_max = max(tail_set) + timedelta(days=1)
+        s_ms = int(datetime(tail_min.year, tail_min.month, tail_min.day, tzinfo=UTC).timestamp() * 1000)
+        e_ms = int(datetime(tail_max.year, tail_max.month, tail_max.day, tzinfo=UTC).timestamp() * 1000)
+        fr_tail = await _fetch_rest_tail_funding(client, sem, sym, s_ms, e_ms)
+        if fr_tail is not None and len(fr_tail) > 0:
+            fr_parts.append(fr_tail)
     pr_parts = [
         p
         for p in (
@@ -451,6 +460,43 @@ async def _download_symbol_core_async(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     bars.write_parquet(str(out_path))
     return True
+
+
+async def _fetch_rest_tail_funding(
+    client: httpx.AsyncClient,
+    sem: asyncio.Semaphore,
+    sym: str,
+    start_ms: int,
+    end_ms: int,
+) -> pl.DataFrame | None:
+    """Fetch recent Binance Futures REST funding rates for incomplete monthly S3 tail."""
+    rows: list[dict[str, Any]] = []
+    cur = int(start_ms)
+    while cur <= int(end_ms):
+        async with sem:
+            try:
+                r = await client.get(
+                    "https://fapi.binance.com/fapi/v1/fundingRate",
+                    params={"symbol": sym, "startTime": cur, "endTime": int(end_ms), "limit": 1000},
+                )
+                if r.status_code != 200:
+                    break
+                payload = r.json()
+            except Exception:
+                break
+        if not isinstance(payload, list) or not payload:
+            break
+        rows.extend(payload)
+        last_ts = max(int(x["fundingTime"]) for x in payload)
+        if len(payload) < 1000 or last_ts <= cur:
+            break
+        cur = last_ts + 1
+    if not rows:
+        return None
+    return pl.DataFrame({
+        "calc_time_ms": [int(x["fundingTime"]) for x in rows],
+        "funding_rate": [float(x["fundingRate"]) for x in rows],
+    })
 
 
 async def _download_symbol_metrics_async(
@@ -506,7 +552,9 @@ async def _download_symbol_metrics_async(
         )
         parts.append(agg)
     if not parts:
-        # Write empty sentinel so resume skips cleanly
+        # Only cache empty sentinel when S3 genuinely has zero daily metric zips (never swallow transient HTTP failures)
+        if urls:
+            return False
         empty = pl.DataFrame(
             schema={
                 "symbol": pl.String,
@@ -622,24 +670,37 @@ async def run_bulk_ingest(
         flush=True,
     )
 
-    # Step 2: Daily metrics ONLY for symbols that ever achieved high enough ADV (keeps S3 pulls fast & complete for top 60/80 universe)
+    # Step 2: Causal PIT liquid symbol union (ever in rolling 14d top-100 quote_volume, zero full-sample look-ahead)
     if not skip_metrics:
         sym_liq = (
-            df_core.group_by("symbol")
-            .agg(
-                (pl.col("quote_volume").quantile(0.75) * 3.0).alias("p75_daily_qvol"),
-                pl.col("bar_open_ts").min().alias("first_ts"),
-                pl.col("bar_open_ts").max().alias("last_ts"),
-                pl.len().alias("n_bars"),
+            df_core.sort(["symbol", "bar_open_ts"])
+            .with_columns(
+                pl.col("quote_volume")
+                .rolling_median(window_size=42, min_samples=1)
+                .over("symbol")
+                .alias("__qv_14d__")
             )
-            .filter(
-                (pl.col("p75_daily_qvol") >= float(metrics_adv_threshold))
-                & (pl.col("n_bars") >= 90)
+            .with_columns(
+                pl.col("__qv_14d__")
+                .rank(method="ordinal", descending=True)
+                .over("bar_open_ts")
+                .alias("__qv_rk__")
             )
-            .sort("p75_daily_qvol", descending=True)
+            .filter((pl.col("__qv_rk__") <= 100) & (pl.col("__qv_14d__") * 3.0 >= float(metrics_adv_threshold)))
+            .select("symbol")
+            .unique()
+            .join(
+                df_core.group_by("symbol").agg(
+                    pl.col("bar_open_ts").min().alias("first_ts"),
+                    pl.col("bar_open_ts").max().alias("last_ts"),
+                ),
+                on="symbol",
+                how="inner",
+            )
+            .sort("symbol")
         )
         print(
-            f"Downloading daily metrics for {len(sym_liq)} liquid symbols (p75 daily qvol >= ${metrics_adv_threshold / 1e6:.1f}M)...",
+            f"Downloading daily metrics for {len(sym_liq)} PIT-liquid symbols (ever top-100 rolling 14d qvol >= ${metrics_adv_threshold / 1e6:.1f}M)...",
             flush=True,
         )
 

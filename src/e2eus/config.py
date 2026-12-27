@@ -74,19 +74,28 @@ DELIST_FALLBACK_NASDAQ = -0.55
 DELIST_STRESS_RETURN = -1.00
 
 # CIZ delisting action/reason code mapping to legacy SIZ 500-599 (performance-related)
-# Non-performance reasons (MRG, EXG, MVE, VOL, EXP, etc.) are intentionally excluded.
-CIZ_PERF_DELACTION_TYPES = ("DRP",)
+# Non-performance reasons (MER, GEX) are intentionally excluded.
+CIZ_PERF_DELACTION_TYPES = ("GDR", "GLI", "LOS")
 CIZ_PERF_DELREASON_TYPES = (
-    "BKR",  # Bankruptcy / Chapter 7 or 11
-    "INS",  # Insufficient capital, assets, or surplus
-    "PRC",  # Price below exchange minimum
-    "DEL",  # Delinquent filing / regulatory reporting
-    "LNS",  # Insufficient number of shares / market value
-    "LMM",  # Insufficient market makers
-    "LFL",  # Failure to meet listing / financial criteria
-    "LSP",  # Insufficient stockholders / public float
-    "NCM",  # Non-compliance with listing standards
-    "SUS",  # Trading suspended by exchange / SEC
+    "FING",  # Financial / failure to meet listing standards
+    "INSC",  # Insufficient capital / assets / surplus
+    "LP",    # Low price
+    "DELQ",  # Delinquent filing
+    "BKPY",  # Bankruptcy / Chapter 7 or 11
+    "CORQ",  # Corporate governance / requirement failure
+    "INSF",  # Insufficient float / stockholders
+    "MTMK",  # Market value / market makers
+    "MVOT",  # Market value other
+    "SHLD",  # Insufficient shareholders
+    "PUBI",  # Public interest / regulatory
+    "EQRQ",  # Equity requirement
+    "FARG",  # Filing / audit requirement
+    "DERE",  # Deregistration
+    "FDCV",  # Filing delinquency / conversion
+    "SERQ",  # Security requirement
+    "MVB",   # Market value below minimum
+    "VIO",   # Violation of listing rules
+    "MVPAC", # Market value / price
 )
 
 # Section 2: Point-in-time universe & hysteresis buffer

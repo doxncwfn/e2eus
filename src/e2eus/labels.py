@@ -523,8 +523,15 @@ def residualize_and_build_targets(
     horizon: int = HORIZON,
     lower_q: float = WINSOR_LOWER_Q,
     upper_q: float = WINSOR_UPPER_Q,
+    as_of_date: date | None = None,
+    exclude_rolled_forward_from_fit: bool = True,
 ) -> tuple[pl.DataFrame, dict[str, float]]:
-    """Run date-by-date non-singular QR residualization and build all 3 target variants."""
+    """Run date-by-date non-singular QR residualization and build all 3 target variants.
+
+    Strictly causal when ``exclude_rolled_forward_from_fit=True``: OLS betas, winsor quantiles,
+    and GaussRank distributions are fitted exclusively on non-rolled-forward, non-delist-truncated
+    matured rows so future halts/delistings never contaminate earlier cross-sections.
+    """
     ret_col = f"fwd_ret_{horizon}d"
     ordered = df_panel.sort(["dlycaldt", "permno"])
     n = len(ordered)
@@ -555,6 +562,26 @@ def residualize_and_build_targets(
     vol60 = np.asarray(ordered["vol_60d"].fill_null(np.nan).to_numpy(), dtype=np.float64)
     ff48 = ordered["ff48"].cast(pl.Int16).to_numpy()
     sigma_h = np.asarray(ordered["sigma_h_res"].fill_null(np.nan).to_numpy(), dtype=np.float64)
+    rolled_fwd = (
+        ordered["label_rolled_forward"].fill_null(False).to_numpy().astype(bool, copy=False)
+        if "label_rolled_forward" in ordered.columns
+        else np.zeros(n, dtype=bool)
+    )
+    delist_trunc = (
+        ordered["label_delist_truncated"].fill_null(False).to_numpy().astype(bool, copy=False)
+        if "label_delist_truncated" in ordered.columns
+        else np.zeros(n, dtype=bool)
+    )
+    if as_of_date is not None and "label_exit_date" in ordered.columns:
+        ex_ok = (
+            ordered.select(
+                (pl.col("label_exit_date").is_not_null() & (pl.col("label_exit_date") <= pl.lit(as_of_date))).alias("__ok__")
+            )["__ok__"]
+            .to_numpy()
+            .astype(bool, copy=False)
+        )
+    else:
+        ex_ok = np.ones(n, dtype=bool)
 
     boundaries = [0]
     if n > 1:
@@ -569,15 +596,23 @@ def residualize_and_build_targets(
     for i in range(len(boundaries) - 1):
         s = boundaries[i]
         e = boundaries[i + 1]
-        mask = (
+        base_mask = (
             in_univ[s:e]
             & np.isfinite(y_raw[s:e])
             & np.isfinite(beta[s:e])
             & np.isfinite(log_mc[s:e])
             & np.isfinite(vol60[s:e])
+            & ex_ok[s:e]
         )
-        local_idx = np.flatnonzero(mask)
+        local_idx = np.flatnonzero(base_mask)
         if len(local_idx) == 0:
+            continue
+
+        if exclude_rolled_forward_from_fit:
+            fit_rel = (~rolled_fwd[s + local_idx]) & (~delist_trunc[s + local_idx])
+        else:
+            fit_rel = np.ones(len(local_idx), dtype=bool)
+        if int(np.sum(fit_rel)) == 0:
             continue
 
         x_t, _ = build_exposure_matrix(
@@ -587,23 +622,34 @@ def residualize_and_build_targets(
             ff48=ff48[s + local_idx],
         )
         y_t = y_raw[s + local_idx]
-        if len(y_t) <= x_t.shape[1]:
+        x_fit = x_t[fit_rel]
+        y_fit = y_t[fit_rel]
+        if len(y_fit) <= x_fit.shape[1]:
             continue
 
-        res_t, _, orth_err, dol_err = qr_residualize_cross_section(x_t, y_t)
+        res_fit, coef_t, orth_err, dol_err = qr_residualize_cross_section(x_fit, y_fit)
+        res_t = y_t - x_t @ coef_t
         r_res_all[s + local_idx] = res_t
-        y_win_all[s + local_idx] = _winsorize_1d(res_t, lower_q=lower_q, upper_q=upper_q)
+
+        # Winsorize strictly using fit-row quantiles
+        lo_w, hi_w = np.quantile(res_fit, [lower_q, upper_q])
+        y_win_all[s + local_idx] = np.clip(res_t, lo_w, hi_w)
 
         sig_t = sigma_h[s + local_idx]
         scaled_t = np.full(len(res_t), np.nan, dtype=np.float64)
         valid_sig = np.isfinite(sig_t) & (sig_t > 1e-8)
         scaled_t[valid_sig] = res_t[valid_sig] / sig_t[valid_sig]
-        y_vol_all[s + local_idx] = _winsorize_1d(scaled_t, lower_q=lower_q, upper_q=upper_q)
+        valid_sig_fit = fit_rel & valid_sig & np.isfinite(scaled_t)
+        if np.any(valid_sig_fit):
+            lo_v, hi_v = np.quantile(scaled_t[valid_sig_fit], [lower_q, upper_q])
+            out_v = np.full(len(res_t), np.nan, dtype=np.float64)
+            out_v[valid_sig] = np.clip(scaled_t[valid_sig], lo_v, hi_v)
+            y_vol_all[s + local_idx] = out_v
 
         max_orth_err = max(max_orth_err, orth_err)
         max_dollar_err = max(max_dollar_err, dol_err)
         n_dates_res += 1
-        n_rows_res += len(local_idx)
+        n_rows_res += int(np.sum(fit_rel))
 
     with_res = ordered.with_columns(
         pl.Series("r_res", r_res_all, dtype=pl.Float64).fill_nan(None),
@@ -611,13 +657,29 @@ def residualize_and_build_targets(
         pl.Series("y_vol", y_vol_all, dtype=pl.Float64).fill_nan(None),
     )
 
-    ranked = compute_gauss_rank_cross_sectional(
-        with_res,
-        feature_cols=("r_res",),
-        date_col="dlycaldt",
-        tie_col="permno",
-        prefix="tmp_",
-    ).rename({"tmp_r_res": "y_rank"})
+    if exclude_rolled_forward_from_fit and (
+        "label_rolled_forward" in with_res.columns or "label_delist_truncated" in with_res.columns
+    ):
+        rf_expr = pl.col("label_rolled_forward").fill_null(False) if "label_rolled_forward" in with_res.columns else pl.lit(False)
+        dt_expr = pl.col("label_delist_truncated").fill_null(False) if "label_delist_truncated" in with_res.columns else pl.lit(False)
+        with_res = with_res.with_columns(
+            pl.when(~rf_expr & ~dt_expr).then(pl.col("r_res")).otherwise(pl.lit(None, dtype=pl.Float64)).alias("__r_res_fit__")
+        )
+        ranked = compute_gauss_rank_cross_sectional(
+            with_res,
+            feature_cols=("__r_res_fit__",),
+            date_col="dlycaldt",
+            tie_col="permno",
+            prefix="tmp_",
+        ).rename({"tmp___r_res_fit__": "y_rank"}).drop("__r_res_fit__")
+    else:
+        ranked = compute_gauss_rank_cross_sectional(
+            with_res,
+            feature_cols=("r_res",),
+            date_col="dlycaldt",
+            tie_col="permno",
+            prefix="tmp_",
+        ).rename({"tmp_r_res": "y_rank"})
 
     stats = {
         "max_orth_err": max_orth_err,

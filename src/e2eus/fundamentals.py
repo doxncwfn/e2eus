@@ -65,6 +65,9 @@ def prepare_compustat_pit(
     """Link Compustat ``fundq`` to CRSP ``permno`` via CCM strictly point-in-time.
 
     Rules:
+      - NOTE (Restatement Caveat): standard Compustat ``comp.fundq`` contains final restated values,
+        NOT as-first-reported Compustat Snapshot (``co_afnd``). If a ``pointdate`` column is present,
+        rows with ``pointdate > end_date`` are strictly filtered out when ``end_date`` is provided.
       - Filter ``indfmt='INDL'``, ``datafmt='STD'``, ``popsrc='D'``, ``consol='C'``, ``curcdq='USD'``.
       - Effective date: ``rdq + 1 trading day`` when ``rdq`` is valid (non-null and ``>= datadate``);
         otherwise conservative fallback ``datadate + 90 calendar days``.
@@ -76,8 +79,11 @@ def prepare_compustat_pit(
       - Enforce monotonically increasing ``datadate`` along ``(permno, effective_date)`` so late-arriving
         older quarters never overwrite fresher quarters or break prefix-invariance.
     """
-    # 1) Standard Compustat filters
-    fq = fundq_df.filter(
+    # 1) Standard Compustat filters (+ optional Snapshot pointdate guard when present)
+    fq = fundq_df
+    if end_date is not None and "pointdate" in fq.columns:
+        fq = fq.filter(pl.col("pointdate").cast(pl.Date) <= pl.lit(end_date))
+    fq = fq.filter(
         (pl.col("indfmt") == "INDL")
         & (pl.col("datafmt") == "STD")
         & (pl.col("popsrc") == "D")

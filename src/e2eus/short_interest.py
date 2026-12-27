@@ -205,6 +205,19 @@ def join_shortint_to_daily(
         & ((pl.col("dlycaldt") - pl.col("si_datadate")).dt.total_days() <= staleness_cal_days)
     )
 
+    # Staleness warning when short interest source ends far before panel max date (e.g. 2025 cutoff)
+    max_si_dt = si_with_split["si_datadate"].max() if len(si_with_split) > 0 else None
+    max_px_dt = df_daily["dlycaldt"].max() if len(df_daily) > 0 else None
+    if max_si_dt is not None and max_px_dt is not None:
+        gap_days = (max_px_dt - max_si_dt).days
+        if gap_days > staleness_cal_days:
+            import warnings
+            warnings.warn(
+                f"Short interest coverage drought: max si_datadate={max_si_dt} lags panel max_date={max_px_dt} by {gap_days}d (> {staleness_cal_days}d).",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+
     # Forward split-adjusted shortint at date t strictly from splits in (si_datadate, t]
     si_pit_t_expr = (
         pl.when(is_fresh & pl.col("shortint_raw").is_not_null() & (pl.col("__fwd_cum_split_si__") > 0.0))

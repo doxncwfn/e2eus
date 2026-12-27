@@ -210,8 +210,11 @@ def _load_delist_reasons(delist_reasons_path: str | Path) -> pl.DataFrame | None
     else:
         rdf = pl.read_parquet(str(rp))
 
-    if "dlycaldt" not in rdf.columns and "delistingdt" in rdf.columns:
-        rdf = rdf.rename({"delistingdt": "dlycaldt"})
+    if "dlycaldt" not in rdf.columns:
+        if "deldlydt" in rdf.columns:
+            rdf = rdf.rename({"deldlydt": "dlycaldt"})
+        elif "delistingdt" in rdf.columns:
+            rdf = rdf.rename({"delistingdt": "dlycaldt"})
     required = {"permno", "dlycaldt", "delactiontype", "delreasontype"}
     if not required.issubset(set(rdf.columns)):
         raise ValueError(

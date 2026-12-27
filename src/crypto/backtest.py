@@ -98,6 +98,8 @@ def run_crypto_backtest(
     initial_weights: dict[str, float] | None = None,
     opt_c: float = 1.0,
     funding_carry_mult: float = 0.0,
+    df_mkt: pl.DataFrame | None = None,
+    include_interbar_gap: bool = True,
 ) -> tuple[pl.DataFrame, dict[str, Any]]:
     """Run closed-loop bar-by-bar conic optimization + exact perpetual price & funding accounting."""
     has_r_res = "r_res" in df_sig.columns
@@ -122,7 +124,29 @@ def run_crypto_backtest(
         sl = sub.slice(bounds[i], bounds[i + 1] - bounds[i])
         bar_slices[sl["bar_open_ts"][0]] = sl
 
+    # Combine full-panel execution market prices (avoid spurious delist penalties when held symbols leave can_open)
+    mkt_src = df_mkt if df_mkt is not None else df_sig
+    if df_mkt is None and "can_open" in df_sig.columns and len(df_sig) > 0 and bool(df_sig["can_open"].fill_null(False).all()):
+        import warnings
+        warnings.warn(
+            "run_crypto_backtest called with can_open-only df_sig and no df_mkt; normal universe exits may be penalized as delistings.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+    mkt_cols = ["bar_open_ts", "symbol", "open", "close", "funding_sum", "is_terminal_bar"]
+    mkt_sub = mkt_src.select(mkt_cols).sort(["bar_open_ts", "symbol"])
+    mts_arr = mkt_sub["bar_open_ts"].to_numpy()
+    mbounds = [0]
+    if len(mkt_sub) > 1:
+        mbounds.extend((np.flatnonzero(mts_arr[1:] != mts_arr[:-1]) + 1).tolist())
+    mbounds.append(len(mkt_sub))
+    mkt_slices: dict[datetime, pl.DataFrame] = {}
+    for i in range(len(mbounds) - 1):
+        sl = mkt_sub.slice(mbounds[i], mbounds[i + 1] - mbounds[i])
+        mkt_slices[sl["bar_open_ts"][0]] = sl
+
     w_old: dict[str, float] = dict(initial_weights) if initial_weights else {}
+    prev_close_map: dict[str, float] = {}
     last_attr: dict[str, tuple[float, float, float, float, float, float, bool]] = {}
     diag = CryptoOptDiagnostics()
     records: list[dict[str, Any]] = []
@@ -137,7 +161,7 @@ def run_crypto_backtest(
             break
 
         sig_sl = bar_slices.get(sig_ts)
-        exec_sl = bar_slices.get(exec_ts)
+        exec_sl = mkt_slices.get(exec_ts)
         if sig_sl is None or exec_sl is None:
             continue
 
@@ -257,6 +281,14 @@ def run_crypto_backtest(
         net_l = 0.0
         n_pos = 0
 
+        # Update prev_close_map from signal bar market slice for inter-bar gap accounting
+        if include_interbar_gap:
+            ms_sig = mkt_slices.get(sig_ts)
+            if ms_sig is not None:
+                for sj, cj in zip(ms_sig["symbol"].to_list(), ms_sig["close"].to_numpy()):
+                    if np.isfinite(cj) and cj > 0.0:
+                        prev_close_map[str(sj)] = float(cj)
+
         for s in all_names:
             wo = w_old.get(s, 0.0)
             wt = w_target.get(s, 0.0)
@@ -275,6 +307,17 @@ def run_crypto_backtest(
             if not (np.isfinite(o_px) and o_px > 0.0 and np.isfinite(c_px) and c_px > 0.0):
                 continue
 
+            # Inter-bar gap close(t) -> open(t+1) applied strictly to carried position w_old
+            if include_interbar_gap and abs(wo) > 1e-12:
+                pc = prev_close_map.get(s)
+                if pc is not None and np.isfinite(pc) and pc > 0.0:
+                    g_val = wo * (o_px / pc - 1.0)
+                    price_pnl += g_val
+                    if wo > 0:
+                        long_pnl += g_val
+                    else:
+                        short_pnl += g_val
+
             dw = wt - wo
             if abs(dw) > 1e-12:
                 adw = abs(dw)
@@ -287,8 +330,9 @@ def run_crypto_backtest(
                 tc_tot += cl + kim
 
             if is_term:
-                r_p = (c_px * (1.0 - float(delist_penalty))) / o_px - 1.0
-                p_val = wt * r_p
+                # Symmetric forced-liquidation penalty for both longs AND shorts (never reward shorts!)
+                r_p = c_px / o_px - 1.0
+                p_val = wt * r_p - abs(wt) * float(delist_penalty)
                 f_val = -wt * f_sum
                 price_pnl += p_val
                 fund_pnl += f_val

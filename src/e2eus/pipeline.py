@@ -14,6 +14,7 @@ from e2eus.config import (
     DEFAULT_FF48_PATH,
     DEFAULT_FUNDQ_PATH,
     DEFAULT_SHORTINT_PATH,
+    DEFAULT_STKDELISTS_PATH,
     ELIGIBLE_CONDITIONAL_TYPES,
     ELIGIBLE_ISSUER_TYPES,
     ELIGIBLE_TRADING_STATUS,
@@ -49,13 +50,16 @@ def run_phase1_features_and_exposures(
 
     This entrypoint is used directly by the Section 8.2 Prefix-Invariance Leakage Test.
     """
+    eff_delist_path = delist_reasons_path if delist_reasons_path is not None else (
+        DEFAULT_STKDELISTS_PATH if DEFAULT_STKDELISTS_PATH.exists() else None
+    )
     df_clean = load_and_clean_ciz(
         parquet_path=parquet_path,
         start_date=start_date,
         end_date=end_date,
         permnos=permnos,
         delist_stress_100pct=delist_stress_100pct,
-        delist_reasons_path=delist_reasons_path,
+        delist_reasons_path=eff_delist_path,
     )
     df_univ = build_universe(df_clean, held_permnos_by_date=held_permnos_by_date)
     df_feat = compute_features(df_clean, df_univ, ff48_path=ff48_path)
@@ -235,12 +239,15 @@ def run_phase1_full(
     delist_reasons_path: str | Path | None = None,
 ) -> tuple[pl.DataFrame, dict[str, Any]]:
     """Run full Phase 1 pipeline (Sections 1-4) and return panel + Data Audit Summary."""
+    eff_delist_path = delist_reasons_path if delist_reasons_path is not None else (
+        DEFAULT_STKDELISTS_PATH if DEFAULT_STKDELISTS_PATH.exists() else None
+    )
     df_clean = load_and_clean_ciz(
         parquet_path=parquet_path,
         start_date=start_date,
         end_date=end_date,
         delist_stress_100pct=delist_stress_100pct,
-        delist_reasons_path=delist_reasons_path,
+        delist_reasons_path=eff_delist_path,
     )
     df_univ = build_universe(df_clean, held_permnos_by_date=held_permnos_by_date)
     df_feat = compute_features(df_clean, df_univ, ff48_path=ff48_path)
