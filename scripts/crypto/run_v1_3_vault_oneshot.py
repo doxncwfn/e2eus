@@ -63,23 +63,26 @@ FROZEN_HORIZON = 3
 
 _W_RM: CryptoReturnMatrix | None = None
 _W_SIG: pl.DataFrame | None = None
+_W_MKT: pl.DataFrame | None = None
 _W_END: datetime | None = None
 
 
-def _init_worker(rm_path: str, cal_path: str, vault_end: datetime) -> None:
-    global _W_RM, _W_SIG, _W_END
+def _init_worker(rm_path: str, cal_path: str, mkt_path: str, vault_end: datetime) -> None:
+    global _W_RM, _W_SIG, _W_MKT, _W_END
     warnings.filterwarnings("ignore")
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     os.environ["OMP_NUM_THREADS"] = "1"
     _W_RM = CryptoReturnMatrix(pl.read_parquet(rm_path))
     _W_SIG = pl.read_parquet(cal_path)
+    _W_MKT = pl.read_parquet(mkt_path)
     _W_END = vault_end
 
 
 def _run_task(task: dict[str, Any]) -> tuple[str, pl.DataFrame, dict[str, Any]]:
-    assert _W_RM is not None and _W_SIG is not None and _W_END is not None
+    assert _W_RM is not None and _W_SIG is not None and _W_MKT is not None and _W_END is not None
     ddf, summ = run_crypto_backtest(
         df_sig=_W_SIG,
+        df_mkt=_W_MKT,
         risk_matrix=_W_RM,
         eval_start=WARMUP_START,
         eval_end=_W_END,
@@ -112,13 +115,25 @@ def _ext(sub: pl.DataFrame) -> dict[str, Any]:
     return s
 
 
-def _vault_detractors(df_cal: pl.DataFrame, rm: CryptoReturnMatrix, vault_end: datetime) -> list[dict[str, Any]]:
+def _vault_detractors(df_cal: pl.DataFrame, df_mkt: pl.DataFrame, rm: CryptoReturnMatrix, vault_end: datetime) -> list[dict[str, Any]]:
     sel = [
         "bar_open_ts", "symbol", "open", "close", "funding_sum", "is_terminal_bar",
         "can_open", "mu", "beta_btc_30d", "beta_eth_30d", "log_qvol_14d", "vol_14d",
         "quote_volume", "half_spread_est", "block_new_short",
     ]
     sub = df_cal.select(sel).filter(pl.col("bar_open_ts") >= WARMUP_START - timedelta(days=2)).sort(["bar_open_ts", "symbol"])
+    mkt_sub = df_mkt.select(["bar_open_ts", "symbol", "open", "close", "funding_sum", "is_terminal_bar"]).filter(
+        pl.col("bar_open_ts") >= WARMUP_START - timedelta(days=2)
+    ).sort(["bar_open_ts", "symbol"])
+    mts_arr = mkt_sub["bar_open_ts"].to_numpy()
+    mbounds = [0]
+    if len(mkt_sub) > 1:
+        mbounds.extend((np.flatnonzero(mts_arr[1:] != mts_arr[:-1]) + 1).tolist())
+    mbounds.append(len(mkt_sub))
+    mkt_slices = {
+        mkt_sub.slice(mbounds[i], mbounds[i + 1] - mbounds[i])["bar_open_ts"][0]: mkt_sub.slice(mbounds[i], mbounds[i + 1] - mbounds[i])
+        for i in range(len(mbounds) - 1)
+    }
     all_ts = sub["bar_open_ts"].unique().sort().to_list()
     ts_arr = sub["bar_open_ts"].to_numpy()
     bounds = [0]
@@ -140,7 +155,7 @@ def _vault_detractors(df_cal: pl.DataFrame, rm: CryptoReturnMatrix, vault_end: d
             continue
         if exec_ts > vault_end:
             break
-        sig_sl, exec_sl = bar_slices.get(sig_ts), bar_slices.get(exec_ts)
+        sig_sl, exec_sl = bar_slices.get(sig_ts), mkt_slices.get(exec_ts)
         if sig_sl is None or exec_sl is None:
             continue
 
@@ -229,8 +244,8 @@ def _vault_detractors(df_cal: pl.DataFrame, rm: CryptoReturnMatrix, vault_end: d
                 ci, ki = cost_map.get(s, (TAKER_FEE + SPREAD_FLOOR, 0.0))
                 tc_s = ci * adw + ki * (adw ** 1.5)
                 tc_bar += tc_s
-            r_p = ((c_px * 0.995) / o_px - 1.0) if is_term else (c_px / o_px - 1.0)
-            pv = wt_s * r_p
+            r_p = (c_px / o_px - 1.0)
+            pv = wt_s * r_p - (abs(wt_s) * 0.005 if is_term else 0.0)
             fv = -wt_s * f_sum
             tot = pv + fv
             price_bar += pv; fund_bar += fv
@@ -389,6 +404,9 @@ def main() -> None:
 
     rm_path = CACHE_DIR / "ret_mat_dev_plus_vault.parquet"
     df_res.select(["bar_open_ts", "symbol", "ret_bar"]).write_parquet(str(rm_path))
+    mkt_path = CACHE_DIR / "mkt_dev_plus_vault.parquet"
+    df_mkt = df_res.select(["bar_open_ts", "symbol", "open", "close", "funding_sum", "is_terminal_bar"])
+    df_mkt.write_parquet(str(mkt_path))
     btc = df_res.filter(pl.col("symbol") == "BTCUSDT").select(["bar_open_ts", pl.col("ret_bar").alias("btc_ret")])
     eth = df_res.filter(pl.col("symbol") == "ETHUSDT").select(["bar_open_ts", pl.col("ret_bar").alias("eth_ret")])
     bench = btc.join(eth, on="bar_open_ts", how="inner").sort("bar_open_ts")
@@ -403,13 +421,13 @@ def main() -> None:
 
     print(f"\n=== RUNNING {len(tasks)} ONE-SHOT VAULT BACKTESTS (2025-07-01..{vault_end}) ===", flush=True)
     bt_out: dict[str, tuple[pl.DataFrame, dict[str, Any]]] = {}
-    with ProcessPoolExecutor(max_workers=5, initializer=_init_worker, initargs=(str(rm_path), str(cal_path), vault_end)) as pool:
+    with ProcessPoolExecutor(max_workers=5, initializer=_init_worker, initargs=(str(rm_path), str(cal_path), str(mkt_path), vault_end)) as pool:
         for k, ddf, summ in pool.map(_run_task, tasks):
             bt_out[k] = (ddf, summ)
             print(f"  {k:24s}: NetS={summ['net_sharpe']:+.3f} GrsS={summ['gross_sharpe']:+.3f} Price={summ['price_ann_ret']:+.1%} Fund={summ['funding_ann_ret']:+.1%} DD={summ['max_drawdown']:.1%} DD/V={summ['dd_vol']:.2f} TO={summ['ann_turnover']:.1f}x", flush=True)
 
     # Top-10 detractors on primary
-    detractors = _vault_detractors(df_cal, CryptoReturnMatrix(pl.read_parquet(str(rm_path))), vault_end)
+    detractors = _vault_detractors(df_cal, df_mkt, CryptoReturnMatrix(pl.read_parquet(str(rm_path))), vault_end)
 
     regs, quarterly_all, monthly_all, daily_exports = {}, [], [], []
     for t in tasks:

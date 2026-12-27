@@ -82,13 +82,18 @@ def _fit_lgbm_rank_booster(params: dict[str, Any], x_train: np.ndarray, y_train:
     return model
 
 
-def _build_panel_for_horizon(df_bench: pl.DataFrame, horizon: int) -> pl.DataFrame:
+def _build_panel_for_horizon(df_bench: pl.DataFrame, horizon: int, cutoff_dt: date | None = None) -> pl.DataFrame:
     df_raw = load_cn_panel(RAW_PANEL_PATH, allow_vault=True)
     df_raw = apply_track1a_lite_overlay(df_raw, use_true_turn=True)
     df_univ = build_cn_universe(df_raw)
     df_exp = compute_cn_exposures(df_univ, df_bench)
     df_lbl = compute_cn_forward_returns(df_exp, horizon=horizon)
-    df_res = residualize_cn_targets(df_lbl, horizon=horizon)
+    df_res = residualize_cn_targets(
+        df_lbl,
+        horizon=horizon,
+        as_of_date=cutoff_dt,
+        exclude_rolled_forward_from_fit=True,
+    )
     df_feat = compute_cn_features(df_res)
     df_feat, _ = attach_intraday_features_causal(df_feat, INTRADAY_5M_PATH)
     return compute_cs_half_spread(df_feat)
@@ -107,7 +112,7 @@ def main() -> None:
     model_files: list[Path] = []
     for h in (5, 10, 20):
         print(f"[Export] Building panel & training frozen lgbm_rank H={h} (<= {cutoff_dt})...", flush=True)
-        df_h = _build_panel_for_horizon(df_bench, horizon=h)
+        df_h = _build_panel_for_horizon(df_bench, horizon=h, cutoff_dt=cutoff_dt)
         sorted_dates = sorted(df_h["trade_date"].unique().to_list())
         df_cb = df_h.filter(pl.col("can_buy") & pl.col("y_rank").is_not_null())
 
@@ -153,7 +158,8 @@ def main() -> None:
         )
 
     manifest = {
-        "strategy": "src/cn v2.0a.1 (track2_mh_eq_e5_l16)",
+        "strategy": "src/cn v2.0a.2 (forensic-fixed track2_mh_eq_e5_l16)",
+        "benchmark": "CSI 1000 Total Return (bench_ret_tr primary, SH000852 bench_ret_price secondary)",
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "training_cutoff": cutoff_dt.isoformat(),
         "train_window": [tr_start.isoformat(), tr_end.isoformat()],
@@ -215,9 +221,13 @@ def main() -> None:
     df_bench_300 = df_bench.filter(pl.col("trade_date") >= keep_300_dt).sort("trade_date")
     df_bench_300.write_parquet(state_dir / "rolling_bench_300d.parquet", compression="zstd")
 
-    o5 = pl.read_parquet(CACHE_DIR / "v2_track2_oof_h5.parquet")
-    o10 = pl.read_parquet(CACHE_DIR / "v2_track2_oof_h10.parquet")
-    o20 = pl.read_parquet(CACHE_DIR / "v2_track2_oof_h20.parquet")
+    def _load_oof(h: int) -> pl.DataFrame:
+        clean_p = CACHE_DIR / f"v2_0a2_oof_h{h}.parquet"
+        return pl.read_parquet(clean_p if clean_p.exists() else CACHE_DIR / f"v2_track2_oof_h{h}.parquet")
+
+    o5 = _load_oof(5)
+    o10 = _load_oof(10)
+    o20 = _load_oof(20)
     blends = build_multi_horizon_blends(o5, o10, o20)
     oof_dates = sorted(blends["trade_date"].unique().to_list())
     keep_750_dt = oof_dates[-750] if len(oof_dates) > 750 else oof_dates[0]
