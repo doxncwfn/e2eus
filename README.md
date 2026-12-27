@@ -1,6 +1,6 @@
 # e2eus — Point-in-Time Cross-Sectional Alpha & Conic Portfolio Optimization (US Equities, Crypto Perpetuals & China A-Shares)
 
-> **Thesis:** A production-rigor quantitative research framework testing whether public daily/8h OHLCV + accounting/exchange-summary data can sustain alpha net of realistic transaction costs across **US Equities (`src/e2eus`, `1993–2023`)**, **Binance USD-M Perpetuals (`src/crypto`, `2020–2026`)**, and **China A-Shares `CSI 1000` (`src/cn`, `2015–2026`)**. US (`-0.02` Sharpe) and Crypto (`-1.95` Sharpe) hit hard structural ceilings in modern out-of-sample regimes, while **China A-Shares `CSI 1000` Long-Only Index-Enhanced (`v1.1` → frozen `v2.0a.1`, `T+1` / `涨跌停` / `10/5 bps` stamp duty, `opt_c=1.0`, `0` Clarabel fails)** passed **`13/13` Dev gates in `v1.1` (`IR +2.46`)**, held positive excess on the untouched `2.5y` one-shot Vault (`+5.34%/yr`, `IR +0.97`), and after adding survivorship-free `CryUshio` PIT hygiene + `dwjoeikr` `5m` intraday features + multi-horizon `H=5/10/20` (`v2.0a.1`, **`track2_mh_eq_e5_l16`**) reached **`+15.50%/yr`, `IR +3.61`, `DD -3.78%` on Dev** and **`+8.88%/yr`, `IR +1.75`, `DD -6.05%` on Contaminated Dev** (`2x` cost `IR +1.63`, `vwap` `IR +1.46`, `3M RMB` `100`-share lots `IR +1.70`) — now frozen for **`2027-01+` forward paper trading** on GitHub Actions.
+> **Thesis:** A production-rigor quantitative research framework testing whether public daily/8h OHLCV + accounting/exchange-summary data can sustain alpha net of realistic transaction costs across **US Equities (`src/e2eus`, `1993–2025`)**, **Binance USD-M Perpetuals (`src/crypto`, `2020–2026`)**, and **China A-Shares `CSI 1000` (`src/cn`, `2015–2026`)**. After a full adversarial forensic audit and clean 33-fold re-train (`v2.0a.2`, `0.00e+00` real-data future-shock diff across all 3 markets, `105/105` tests passing), US (`-0.02` Sharpe locked test) and Crypto (`-1.51` clean Vault Sharpe, `-1.95` pre-audit) hit hard structural ceilings, while **China A-Shares `CSI 1000` Long-Only Index-Enhanced (`v2.0a.2`, `track2_mh_eq_e5_l16`, vs causal `CSI 1000` Total Return `bench_ret_tr`)** achieved **`+15.13%/yr`, `IR +3.54`, `DD -3.24%` on Dev** (`-50%` delist stress: `+15.09%/yr`, `IR +3.53`) and **`+7.15%/yr`, `IR +1.38`, `DD -8.62%` on Contaminated Dev** (`indie_3M_k200` `100`-sh lots: **`+7.22%/yr`, `IR +1.36`**; `indie_1M_k200`: `IR +1.25`; `fill_vwap_10M`: **`IR +0.98`**, `-2.06%/yr` VWAP drag) — now deployed for **`2027-01+` forward paper trading** on GitHub Actions (`paper-ledger` branch).
 
 ---
 
@@ -16,14 +16,14 @@
 | **US Equities** | `2024–2025` (*Untouched Vault*) | *Never read in this study* | — | — | — | — | — | **SEALED** |
 | **Crypto Perps** (`H=3`) | `2021–2025H1` (*Dev Full*) | `v1.3` (`LGBM H3`, `WStd`, `opt_c=1.0`) | +2.83 | **+1.45** | +0.77 | -19.9% | 0.10% | Dev `11/13` |
 | **Crypto Perps** (`H=3`) | `2022–2025H1` (*Dev Ex-2021*) | `v1.3` (`VIP0 Taker 5bps`, `$100k`) | +2.69 | **+1.32** | +0.63 | -19.9% | 0.10% | `DD/Vol 1.21` |
-| **Crypto Perps** (`H=3`) | `2025-07..2026-12` (*One-Shot Vault*) | Frozen `v1.3` (`1,806/0/0/0` opt) | -1.18 | **-1.95** | -1.23 | -58.9% | 1.02% | **HARD KILL** |
+| **Crypto Perps** (`H=3`) | `2025-07..2026-12` (*One-Shot Vault, clean*) | Frozen `v1.3` (`df_mkt` + REST Dec fund) | -0.67 | **-1.51** | — | -53.6% | 1.02% | **HARD KILL** |
 | **CN `CSI 1000`** (`H=5`, *Index-Enh*) | `2017–2024H1` (*Dev OOS, `13.4x` TO*) | `v1.1` (`LGBM Rank`, `w=0.5%`, `lam=8`) | +14.53%* | **+2.46**† | **+1.83**† | -4.64%‡ | `|β| 0.0003` | **Dev `13/13`** |
 | **CN `CSI 1000`** (`H=5`, *Index-Enh*) | `2024-07..2026-12` (*One-Shot Vault*) | Frozen `v1.1` (`+48.2%` vs `+29.5%`) | +7.61%* | **+0.97**† | **+0.73**† | -7.97%‡ | `|β| 0.0002` | **POSITIVE** |
-| **CN `CSI 1000`** (`MH`, *Index-Enh*) | `2017–2024H1` (*Dev OOS, `11.1x` TO*) | `v2.0a.1` (`51f`, `EMA=5`, `lam=16`) | +15.50%* | **+3.61**† | **+2.95**† | -3.78%‡ | `K=20 PCA` | **FROZEN** |
-| **CN `CSI 1000`** (`MH`, *Index-Enh*) | `2024-07..2026-12` (*Contam Dev*) | `v2.0a.1` (`vwap +1.46`, `3M +1.70`) | +8.88%* | **+1.75**† | **+1.63**† | -6.05%‡ | `0 fails` | **Gates `6/7`** |
-| **CN `CSI 1000`** (`MH`, *Paper*) | `2027-01+` (*True Untouched OOS*) | Frozen `v2.0a.1` (GH Actions cron) | — | — | — | — | — | **LIVE** (`paper-ledger`) |
+| **CN `CSI 1000`** (`MH`, *Index-Enh*) | `2017–2024H1` (*Dev OOS, clean TR*) | `v2.0a.2` (`51f`, `EMA=5`, `lam=16`) | +15.13%* | **+3.54**† | — | -3.24%‡ | `K=20 PCA` | **FROZEN** |
+| **CN `CSI 1000`** (`MH`, *Index-Enh*) | `2024-07..2026-12` (*Contam Dev, TR*) | `v2.0a.2` (`3M +1.36`, `vwap +0.98`) | +7.15%* | **+1.38**† | — | -8.62%‡ | `0 fails` | **PASS `open/3M`** |
+| **CN `CSI 1000`** (`MH`, *Paper*) | `2027-01+` (*True Untouched OOS*) | Frozen `v2.0a.2` (GH Actions cron) | — | — | — | — | — | **LIVE** (`paper-ledger`) |
 
-*\*Annualized excess return vs. `SH000852` (gross for `v1.1`; net for `v2.0a.1`) · †Net Information Ratio (excess over `SH000852`) · ‡Max Active Drawdown. `2024-07..2026-12` was unsealed once in `v1.1` and is permanently labeled **Contaminated Dev** for `v2.0a`+; forward paper trading (`2027-01+`) is the true untouched OOS gate.*
+*\*Annualized excess return vs. `bench_ret_tr` (causal lagged-`T-1` cap-weighted CSI 1000 Total Return) for `v2.0a.2`; vs. price-only `SH000852` for legacy `v1.1` · †Net Information Ratio · ‡Max Active Drawdown. `2024-07..2026-12` was unsealed once in `v1.1` and is permanently labeled **Contaminated Dev** for `v2.0a`+; forward paper trading (`2027-01+`) is the true untouched OOS gate. (Pre-audit `v2.0a.1` vs `SH000852` price index showed `+8.88%`, `IR +1.75` CtDev; Crypto Vault pre-audit showed `-1.95` Sharpe due to `can_open`-only exit penalties and missing `2026-12` funding.)*
 
 ---
 
@@ -90,11 +90,15 @@ Requires Python `3.12` and [`uv`](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 
-# Run full CN verification suite (30 tests: hygiene, leakage, realism lots, live paper)
+# Run full CN verification suite (36 tests: hygiene, leakage, realism lots, live paper, forensic fixes)
 uv run pytest tests/cn/ -v
 
-# Run full crypto + US verification suite (25 tests: causality, hygiene, optimizer, WStd, opt_c)
-uv run pytest tests/crypto/ tests/us/test_v4_1.py tests/us/test_v4.py tests/us/test_optimizer.py -v
+# Run full Crypto verification suite (17 tests: causality, zombie, df_mkt exit, symmetric delist)
+uv run pytest tests/crypto/ -v
+
+# Run full US verification suite (52 tests: hygiene, stkdelists, leakage, optimizer, TCN)
+OMP_NUM_THREADS=1 uv run pytest tests/us/ --ignore=tests/us/test_tcn.py -v
+OMP_NUM_THREADS=1 uv run pytest tests/us/test_tcn.py -v
 
 # Regenerate all 6 publication figures (300 DPI PNG + SVG) & figure_manifest.json
 uv run python scripts/generate_publication_figures.py
