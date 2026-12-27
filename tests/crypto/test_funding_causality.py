@@ -186,8 +186,8 @@ def test_zombie_delisting_and_mid_history_gap() -> None:
     t0 = datetime(2022, 11, 10, 0, 0, tzinfo=UTC)
     rows = []
 
-    # BTCUSDT continuous reference (30 bars)
-    for i in range(30):
+    # BTCUSDT continuous reference (35 bars so bar 6 is > 7 full days before max_global)
+    for i in range(35):
         ts = t0 + timedelta(hours=8 * i)
         rows.append({
             "symbol": "BTCUSDT", "bar_open_ts": ts, "bar_close_ts": ts + timedelta(hours=8),
@@ -196,8 +196,8 @@ def test_zombie_delisting_and_mid_history_gap() -> None:
             "taker_buy_quote": 1e7, "funding_sum": 0.0001, "funding_count": 1,
         })
 
-    # FTTUSDT style: active bars 0..4, then 25 zero-volume zombie bars 5..29 (flat price 1.59)
-    for i in range(30):
+    # FTTUSDT style: active bars 0..4, then 30 zero-volume zombie bars 5..34 (flat price 1.59)
+    for i in range(35):
         ts = t0 + timedelta(hours=8 * i)
         is_z = i >= 5
         rows.append({
@@ -227,7 +227,8 @@ def test_zombie_delisting_and_mid_history_gap() -> None:
 
     cleaned = clean_zombie_and_mark_segments(raw, gap_bars=3, delist_gap_days=7)
     ftt = cleaned.filter(pl.col("symbol") == "FTTUSDT").sort("bar_open_ts")
-    assert len(ftt) == 5, f"Expected 5 active FTTUSDT bars after zombie drop, got {len(ftt)}"
+    # Strictly causal backward counter keeps bars 5 & 6 (cum 1 & 2) and drops bar 7+ (cum >= 3) -> 7 rows total
+    assert len(ftt) == 7, f"Expected 7 causal FTTUSDT bars (5 active + 2 zero-vol), got {len(ftt)}"
     assert bool(ftt["is_terminal_bar"][-1]) is True
     assert bool(ftt["is_terminal_bar"][-2]) is False
 
@@ -243,14 +244,14 @@ def test_zombie_delisting_and_mid_history_gap() -> None:
     gap_u = univ.filter(pl.col("symbol") == "GAPUSDT").sort("bar_open_ts")
     assert int(gap_u["hist_bars"][5]) == 1
 
-    # Forward return label at FTTUSDT bar 3 (horizon=3) must truncate at terminal bar 4 with -50 bps penalty
+    # Forward return label at FTTUSDT bar 3 (horizon=3) exits at bar 6 (last kept causal zero-vol bar 1.59) with -50 bps penalty
     fwd = compute_crypto_forward_returns(univ, horizon=3, delist_penalty=0.005)
     ftt_b3 = fwd.filter((pl.col("symbol") == "FTTUSDT") & (pl.col("bar_open_ts") == t0 + timedelta(hours=24))).to_dicts()[0]
     assert ftt_b3["label_delist_truncated"] is True
-    assert ftt_b3["fwd_ret_price"] == pytest.approx((2.0 * 0.995) / 2.0 - 1.0, abs=1e-12)
-    # Bar 4 (terminal) must NOT produce a forward label
-    ftt_b4 = fwd.filter((pl.col("symbol") == "FTTUSDT") & (pl.col("bar_open_ts") == t0 + timedelta(hours=32))).to_dicts()[0]
-    assert ftt_b4["fwd_ret_total"] is None
+    assert ftt_b3["fwd_ret_price"] == pytest.approx((1.59 * 0.995) / 2.0 - 1.0, abs=1e-12)
+    # Bar 6 (terminal) must NOT produce a forward label
+    ftt_b6 = fwd.filter((pl.col("symbol") == "FTTUSDT") & (pl.col("bar_open_ts") == t0 + timedelta(hours=48))).to_dicts()[0]
+    assert ftt_b6["fwd_ret_total"] is None
 
     # GAPUSDT bar 3 must truncate at segment 0 terminal bar 4 (NOT jump across the 10-bar gap to bar 15!)
     gap_b3 = fwd.filter((pl.col("symbol") == "GAPUSDT") & (pl.col("bar_open_ts") == t0 + timedelta(hours=24))).to_dicts()[0]

@@ -150,3 +150,89 @@ def test_ema_and_huber_calibration_prefix_and_planted_exit_leak() -> None:
     la = float(_run_cal(df_a, False).filter(pl.col("bar_open_ts") == t_check)["cal_beta"][0])
     lb = float(_run_cal(df_b, False).filter(pl.col("bar_open_ts") == t_check)["cal_beta"][0])
     assert la != lb
+
+
+def test_causal_zombie_run_future_shock_invariance() -> None:
+    """Confirm clean_zombie_and_mark_segments is strictly prefix-invariant under future zero-vol shocks."""
+    from crypto.universe import clean_zombie_and_mark_segments
+
+    t0 = datetime(2025, 1, 1, 0, 0, tzinfo=UTC)
+    def _mk(z_after_cut: bool) -> pl.DataFrame:
+        rows = []
+        for i in range(6):
+            ts = t0 + timedelta(hours=8 * i)
+            is_z = (i == 2) or (z_after_cut and i in (3, 4))
+            rows.append({
+                "symbol": "AAAUSDT", "bar_open_ts": ts, "bar_close_ts": ts + timedelta(hours=8),
+                "open": 10.0, "high": 10.0, "low": 10.0, "close": 10.0,
+                "volume": 0.0 if is_z else 100.0, "quote_volume": 0.0 if is_z else 1e6,
+                "n_trades": 0 if is_z else 10, "taker_buy_base": 0.0, "taker_buy_quote": 0.0,
+                "funding_sum": 0.0, "funding_count": 1,
+            })
+        return pl.DataFrame(rows).with_columns(
+            pl.col("bar_open_ts").cast(pl.Datetime("ms", "UTC")),
+            pl.col("bar_close_ts").cast(pl.Datetime("ms", "UTC")),
+            pl.col("funding_count").cast(pl.Int32),
+        )
+
+    t_cut = t0 + timedelta(hours=16)
+    a = clean_zombie_and_mark_segments(_mk(False), gap_bars=3).filter(pl.col("bar_open_ts") <= t_cut)
+    b = clean_zombie_and_mark_segments(_mk(True), gap_bars=3).filter(pl.col("bar_open_ts") <= t_cut)
+    assert len(a) == len(b) == 3
+
+
+def test_crypto_backtest_df_mkt_no_spurious_exit_penalty_and_symmetric_short_delist() -> None:
+    """Normal universe exit present in df_mkt incurs 0 delist penalty; short terminal bar pays -|w|*pen."""
+    from crypto.backtest import run_crypto_backtest
+    from crypto.optimizer import CryptoReturnMatrix
+
+    t0 = datetime(2025, 2, 1, 0, 0, tzinfo=UTC)
+    # Part 1: EXITUSDT leaves can_open at bar 2 but trades at bar 2 in df_mkt -> ZERO penalty!
+    mkt1, sig1 = [], []
+    for i in range(4):
+        ts = t0 + timedelta(hours=8 * i)
+        for sym, co_bar in [("BTCUSDT", True), ("EXITUSDT", i <= 1)]:
+            r = {
+                "bar_open_ts": ts, "symbol": sym, "open": 10.0, "close": 10.0,
+                "funding_sum": 0.0, "is_terminal_bar": False, "can_open": co_bar,
+                "mu": 0.0, "beta_btc_30d": 1.0, "beta_eth_30d": 1.0, "log_qvol_14d": 16.0,
+                "vol_14d": 0.02, "quote_volume": 1e7, "half_spread_est": 0.0, "block_new_short": False, "ret_bar": 0.0,
+            }
+            mkt1.append(r)
+            if co_bar:
+                sig1.append(r)
+    df_mkt1 = pl.DataFrame(mkt1).with_columns(pl.col("bar_open_ts").cast(pl.Datetime("ms", "UTC")))
+    df_sig1 = pl.DataFrame(sig1).with_columns(pl.col("bar_open_ts").cast(pl.Datetime("ms", "UTC")))
+    rm1 = CryptoReturnMatrix(df_mkt1.select(["bar_open_ts", "symbol", "ret_bar"]))
+    d1, _ = run_crypto_backtest(
+        df_sig=df_sig1, df_mkt=df_mkt1, risk_matrix=rm1,
+        eval_start=t0 + timedelta(hours=8), eval_end=t0 + timedelta(hours=24),
+        rebalance_every=99, delist_penalty=0.005, initial_weights={"EXITUSDT": 0.10},
+    )
+    assert float(d1.filter(pl.col("bar_open_ts") == t0 + timedelta(hours=16))["price_pnl"][0]) == pytest.approx(0.0, abs=1e-12)
+
+    # Part 2: SHORTTERM held short at terminal bar 2 -> MUST pay -|w|*0.005, NOT +|w|*0.005!
+    mkt2, sig2 = [], []
+    for i in range(3):
+        ts = t0 + timedelta(hours=8 * i)
+        for sym, term in [("BTCUSDT", False), ("SHORTTERM", i == 2)]:
+            r = {
+                "bar_open_ts": ts, "symbol": sym, "open": 10.0, "close": 10.0,
+                "funding_sum": 0.0, "is_terminal_bar": term, "can_open": True,
+                "mu": 0.0, "beta_btc_30d": 1.0, "beta_eth_30d": 1.0, "log_qvol_14d": 16.0,
+                "vol_14d": 0.02, "quote_volume": 1e7, "half_spread_est": 0.0, "block_new_short": False, "ret_bar": 0.0,
+            }
+            mkt2.append(r)
+            sig2.append(r)
+    df_mkt2 = pl.DataFrame(mkt2).with_columns(pl.col("bar_open_ts").cast(pl.Datetime("ms", "UTC")))
+    rm2 = CryptoReturnMatrix(df_mkt2.select(["bar_open_ts", "symbol", "ret_bar"]))
+    d2, _ = run_crypto_backtest(
+        df_sig=df_mkt2, df_mkt=df_mkt2, risk_matrix=rm2,
+        eval_start=t0 + timedelta(hours=8), eval_end=t0 + timedelta(hours=16),
+        rebalance_every=99, delist_penalty=0.005, initial_weights={"SHORTTERM": -0.10},
+    )
+    b2 = d2.filter(pl.col("bar_open_ts") == t0 + timedelta(hours=16)).to_dicts()[0]
+    w_sh = 0.5 * (b2["gross_leverage"] + b2["net_leverage"])
+    # Check directly against realized short_pnl < 0 (exact -0.005 * |w_short| when prices flat)
+    assert b2["price_pnl"] < -1e-5
+    assert b2["short_pnl"] == pytest.approx(b2["price_pnl"], abs=1e-12)

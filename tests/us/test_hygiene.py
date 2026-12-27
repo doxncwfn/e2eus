@@ -297,10 +297,10 @@ def test_synthetic_delisting_imputation_rules() -> None:
 
 
 def test_ciz_delisting_reason_mapping_and_stress_100pct() -> None:
-    """Item 2: Verify CIZ delactiontype/delreasontype mapping to legacy 500-599 and -100% stress flag."""
+    """Item 2: Verify real CIZ v2 delactiontype/delreasontype mapping and -100% stress flag."""
     extra_schema = {"delactiontype": pl.String, "delreasontype": pl.String}
     rows = [
-        # Perf via delreasontype='BKR' (NYSE) -> impute -0.30 (stress: -1.00)
+        # Perf via delreasontype='BKPY' (NYSE) -> impute -0.30 (stress: -1.00)
         {
             "permno": 10,
             "dlycaldt": date(2021, 1, 4),
@@ -315,10 +315,10 @@ def test_ciz_delisting_reason_mapping_and_stress_100pct() -> None:
             "dlydelflg": "Y",
             "dlyret": None,
             "dlyprcflg": "DA",
-            "delactiontype": "DEL",
-            "delreasontype": "BKR",
+            "delactiontype": "GDR",
+            "delreasontype": "BKPY",
         },
-        # Perf via delactiontype='DRP' (Nasdaq) -> impute -0.55 (stress: -1.00)
+        # Perf via delactiontype='GLI' (Nasdaq) -> impute -0.55 (stress: -1.00)
         {
             "permno": 11,
             "dlycaldt": date(2021, 1, 4),
@@ -333,10 +333,10 @@ def test_ciz_delisting_reason_mapping_and_stress_100pct() -> None:
             "dlydelflg": "Y",
             "dlyret": None,
             "dlyprcflg": "DP",
-            "delactiontype": "DRP",
-            "delreasontype": "PRC",
+            "delactiontype": "GLI",
+            "delreasontype": "UNAV",
         },
-        # Non-performance merger ('MRG') with missing dlyret -> MUST NOT impute even if dlyprcflg=='DP'
+        # Non-performance merger ('MER'/'UNAV') with missing dlyret -> MUST NOT impute even if dlyprcflg=='DP'
         {
             "permno": 12,
             "dlycaldt": date(2021, 1, 4),
@@ -351,8 +351,8 @@ def test_ciz_delisting_reason_mapping_and_stress_100pct() -> None:
             "dlydelflg": "Y",
             "dlyret": None,
             "dlyprcflg": "DP",
-            "delactiontype": "MRG",
-            "delreasontype": "MVE",
+            "delactiontype": "MER",
+            "delreasontype": "UNAV",
         },
         # Perf delisting with NON-NULL dlyret -> keep verbatim (zero double-counting)
         {
@@ -939,3 +939,24 @@ def test_qr_residualization_non_singular_and_orthogonality() -> None:
     assert abs(float(out["y_rank"].std()) - 1.0) < 0.05
     assert float(out["y_win"].max()) < float(out["r_res"].max())
     assert float(out["y_win"].min()) > float(out["r_res"].min())
+
+
+def test_real_stkdelists_deldlydt_and_shortint_warning() -> None:
+    """Verify real stkdelists.parquet joins via deldlydt and matches real CIZ performance codes (SVB -55%)."""
+    from e2eus.config import DEFAULT_STKDELISTS_PATH
+
+    if not DEFAULT_STKDELISTS_PATH.exists():
+        pytest.skip("stkdelists.parquet not cached")
+    df = load_and_clean_ciz(
+        DEFAULT_DATA_PATH,
+        start_date=date(2023, 3, 1),
+        end_date=date(2023, 3, 31),
+        permnos=[11786, 90090],
+        delist_reasons_path=DEFAULT_STKDELISTS_PATH,
+    )
+    dls = df.filter(pl.col("dlydelflg") == "Y").sort("permno")
+    assert len(dls) == 2
+    for row in dls.to_dicts():
+        assert row["delist_reason_mode"] == "ciz_reason_codes"
+        assert row["is_delist_imputed"] is True
+        assert row["dlyret_clean"] == pytest.approx(-0.55, abs=1e-12)
