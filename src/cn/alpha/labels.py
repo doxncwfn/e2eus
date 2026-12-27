@@ -290,8 +290,15 @@ def residualize_cn_targets(
     huber_clip: float = HUBER_CLIP,
     min_cs: int = 15,
     orth_tol: float = 1e-8,
+    as_of_date: date | None = None,
+    exclude_rolled_forward_from_fit: bool = True,
 ) -> pl.DataFrame:
-    """Non-singular QR/lstsq cross-sectional residualization against [beta, size, vol, CSRC-L1 dummies]."""
+    """Non-singular QR/lstsq cross-sectional residualization against [beta, size, vol, CSRC-L1 dummies].
+
+    Strictly causal when ``exclude_rolled_forward_from_fit=True``: OLS betas and GaussRank
+    distributions are computed exclusively on non-rolled-forward matured rows so future
+    halts/limit-downs extending ``exit_date > T`` never contaminate matured dates ``<= T-(H+1)``.
+    """
     ordered = df_lbl.sort(["trade_date", "symbol"])
     n = len(ordered)
     r_res = np.full(n, np.nan, dtype=np.float64)
@@ -317,6 +324,26 @@ def residualize_cn_targets(
         if "industry_l1" in ordered.columns
         else np.full(n, "UNKNOWN", dtype=object)
     )
+    rolled_fwd = (
+        ordered["label_rolled_forward"].fill_null(False).to_numpy().astype(bool, copy=False)
+        if "label_rolled_forward" in ordered.columns
+        else np.zeros(n, dtype=bool)
+    )
+    delist_trunc = (
+        ordered["label_delist_truncated"].fill_null(False).to_numpy().astype(bool, copy=False)
+        if "label_delist_truncated" in ordered.columns
+        else np.zeros(n, dtype=bool)
+    )
+    if as_of_date is not None and "exit_date" in ordered.columns:
+        ex_ok = (
+            ordered.select(
+                (pl.col("exit_date").is_not_null() & (pl.col("exit_date") <= pl.lit(as_of_date))).alias("__ok__")
+            )["__ok__"]
+            .to_numpy()
+            .astype(bool, copy=False)
+        )
+    else:
+        ex_ok = np.ones(n, dtype=bool)
 
     bounds = [0]
     if n > 1:
@@ -328,47 +355,68 @@ def residualize_cn_targets(
 
     for bi in range(len(bounds) - 1):
         s, e = bounds[bi], bounds[bi + 1]
-        m = can_buy[s:e] & np.isfinite(fwd[s:e])
-        idx = np.flatnonzero(m)
-        if len(idx) < min_cs:
+        base_m = can_buy[s:e] & np.isfinite(fwd[s:e]) & ex_ok[s:e]
+        if exclude_rolled_forward_from_fit:
+            fit_m = base_m & (~rolled_fwd[s:e]) & (~delist_trunc[s:e])
+        else:
+            fit_m = base_m
+        fit_idx = np.flatnonzero(fit_m)
+        all_idx = np.flatnonzero(base_m)
+        if len(fit_idx) < min_cs:
             continue
 
-        y = fwd[s:e][idx]
-        cols: list[np.ndarray] = []
-        for raw in (beta[s:e][idx], lsize[s:e][idx], vol60[s:e][idx]):
-            fin = np.isfinite(raw)
-            if int(np.sum(fin)) >= 2:
-                mu = float(np.median(raw[fin]))
-                filled = np.where(fin, raw, mu)
-                sd = float(np.std(filled, ddof=0))
-                if sd > 1e-12:
-                    cols.append(np.clip((filled - float(np.mean(filled))) / sd, -5.0, 5.0))
+        # Map fit indices inside all_idx for exact projection on all valid rows without pooling into OLS/GaussRank
+        fit_in_all = ~rolled_fwd[s:e][all_idx] & ~delist_trunc[s:e][all_idx] if exclude_rolled_forward_from_fit else np.ones(len(all_idx), dtype=bool)
 
-        # Present CSRC-L1 industry dummies (no separate intercept -> avoids rank deficiency)
-        inds = ind_col[s:e][idx]
-        uniq_inds = sorted(set(str(x) for x in inds))
+        y_all = fwd[s:e][all_idx]
+        y_fit = y_all[fit_in_all]
+        cols_all: list[np.ndarray] = []
+        for raw in (beta[s:e][all_idx], lsize[s:e][all_idx], vol60[s:e][all_idx]):
+            raw_fit = raw[fit_in_all]
+            fin_fit = np.isfinite(raw_fit)
+            if int(np.sum(fin_fit)) >= 2:
+                med = float(np.median(raw_fit[fin_fit]))
+                filled_fit = np.where(fin_fit, raw_fit, med)
+                mu_f = float(np.mean(filled_fit))
+                sd_f = float(np.std(filled_fit, ddof=0))
+                if sd_f > 1e-12:
+                    filled_all = np.where(np.isfinite(raw), raw, med)
+                    cols_all.append(np.clip((filled_all - mu_f) / sd_f, -5.0, 5.0))
+
+        # Present CSRC-L1 industry dummies fitted on fit rows (no separate intercept -> avoids rank deficiency)
+        inds_all = ind_col[s:e][all_idx]
+        inds_fit = inds_all[fit_in_all]
+        uniq_inds = sorted(set(str(x) for x in inds_fit))
         for code in uniq_inds:
-            d = (inds == code).astype(np.float64)
-            if np.any(d > 0.0):
-                cols.append(d)
+            d_all = (inds_all == code).astype(np.float64)
+            if np.any(d_all[fit_in_all] > 0.0):
+                cols_all.append(d_all)
 
-        x_mat = np.column_stack(cols)
-        coef, *_ = np.linalg.lstsq(x_mat, y, rcond=None)
-        res = y - x_mat @ coef
+        x_all = np.column_stack(cols_all)
+        x_fit = x_all[fit_in_all]
+        coef, *_ = np.linalg.lstsq(x_fit, y_fit, rcond=None)
+        res_fit = y_fit - x_fit @ coef
+        res_all = y_all - x_all @ coef
 
-        orth = float(np.max(np.abs(x_mat.T @ res)))
+        orth = float(np.max(np.abs(x_fit.T @ res_fit)))
         if orth > max_orth_seen:
             max_orth_seen = orth
         if orth >= orth_tol:
             raise AssertionError(f"QR residualization orthogonality violated: max|X^T r_res|={orth:.3e} >= {orth_tol:.1e}")
 
-        r_res[s + idx] = res
-        sig_sub = sig20[s:e][idx]
-        sig_safe = np.where(np.isfinite(sig_sub) & (sig_sub > 1e-4), sig_sub, np.nan)
-        med_sig = float(np.nanmedian(sig_safe)) if np.any(np.isfinite(sig_safe)) else 0.02
-        sig_h = np.where(np.isfinite(sig_safe), sig_safe, max(med_sig, 1e-4)) * sqrt_h
-        y_huber[s + idx] = np.clip(res / sig_h, -float(huber_clip), float(huber_clip))
-        y_rank[s + idx] = _gauss_rank_1d(res)
+        # Populate r_res and y_huber using strictly fit-row median sigma
+        sig_all = sig20[s:e][all_idx]
+        sig_fit = sig_all[fit_in_all]
+        sig_fit_safe = np.where(np.isfinite(sig_fit) & (sig_fit > 1e-4), sig_fit, np.nan)
+        med_sig = float(np.nanmedian(sig_fit_safe)) if np.any(np.isfinite(sig_fit_safe)) else 0.02
+        sig_all_safe = np.where(np.isfinite(sig_all) & (sig_all > 1e-4), sig_all, max(med_sig, 1e-4)) * sqrt_h
+
+        r_res[s + all_idx] = res_all
+        y_huber[s + all_idx] = np.clip(res_all / sig_all_safe, -float(huber_clip), float(huber_clip))
+        if exclude_rolled_forward_from_fit:
+            y_rank[s + all_idx[fit_in_all]] = _gauss_rank_1d(res_fit)
+        else:
+            y_rank[s + all_idx] = _gauss_rank_1d(res_all)
 
     return ordered.with_columns(
         pl.Series("r_res", r_res, dtype=pl.Float64).fill_nan(None),

@@ -96,7 +96,9 @@ def run_cn_fill_stress_backtest(
         eff_extra_slip = 0.0005
 
     bench_sub = df_bench.select(["trade_date", "bench_ret"]).sort("trade_date")
-    bench_map = {r[0]: float(r[1]) if r[1] is not None else 0.0 for r in bench_sub.iter_rows()}
+    bench_map: dict[date, float | None] = {
+        r[0]: (float(r[1]) if r[1] is not None else None) for r in bench_sub.iter_rows()
+    }
 
     day_map = _slice_by_date(df_panel)
     all_dates = sorted(d for d in day_map if eval_start <= d <= eval_end)
@@ -127,7 +129,10 @@ def run_cn_fill_stress_backtest(
 
         sig_lk = _build_day_lookup(sub, sig_cols)
         exec_lk = _build_day_lookup(exec_sub, exec_cols)
-        syms = sorted(set(w_close.keys()) | set(sig_lk.keys()))
+        # Match backtest.py 1,000-symbol CSI 1000 PCA universe (+ currently held)
+        held_syms = [s for s, w in w_close.items() if w > 1e-10]
+        csi_syms = sub.filter(pl.col("in_csi1000").fill_null(False))["symbol"].to_list()
+        syms = sorted(set(csi_syms) | set(held_syms))
         n = len(syms)
         if n == 0:
             continue
@@ -210,7 +215,7 @@ def run_cn_fill_stress_backtest(
         x_z = build_cn_neutrality_matrix(beta, lsize, in_idx)
         b_mat, f_sh, d_sh = risk_matrix.compute_pca_risk(t_sig, syms, window=242, n_factors=int(n_factors), horizon=horizon)
         res = solve_cn_index_enhanced(
-            mu=mu, w_b=wb, w_prev=w_open, b_mat=b_mat, f_sqrt_h=f_sh, d_sqrt_h=d_sh,
+            mu=mu, w_b=wb, w_prev=w_prev, b_mat=b_mat, f_sqrt_h=f_sh, d_sqrt_h=d_sh,
             x_z=x_z, c_buy=c_buy, c_sell=c_sell, k_imp=k_imp, adv_20_rmb=adv20,
             can_buy=can_buy, exit_only=exit_only, is_suspended=is_susp_t,
             lam=lam, rho=rho, aum=aum, participation=participation,
@@ -251,7 +256,9 @@ def run_cn_fill_stress_backtest(
         v_close_net = float(cash_post + delist_cash + np.sum(end_w_keep))
         net_ret = v_fill * v_close_net - 1.0
         gross_ret = v_fill * (v_close_net + tc_tot) - 1.0
-        bench_ret = bench_map.get(t_exec, 0.0)
+        if t_exec not in bench_map or bench_map[t_exec] is None:
+            raise ValueError(f"Missing/null benchmark return on execution date {t_exec}")
+        bench_ret = float(bench_map[t_exec])
         a_post = w_post - wb
         exp_post = x_z.T @ a_post
 
@@ -312,7 +319,9 @@ def run_cn_integer_lot_backtest(
         assert_vault_locked(df_panel.filter(pl.col("trade_date") <= eval_end), "trade_date", VAULT_START)
 
     bench_sub = df_bench.select(["trade_date", "bench_ret"]).sort("trade_date")
-    bench_map = {r[0]: float(r[1]) if r[1] is not None else 0.0 for r in bench_sub.iter_rows()}
+    bench_map: dict[date, float | None] = {
+        r[0]: (float(r[1]) if r[1] is not None else None) for r in bench_sub.iter_rows()
+    }
 
     day_map = _slice_by_date(df_panel)
     all_dates = sorted(d for d in day_map if eval_start <= d <= eval_end)
@@ -346,7 +355,10 @@ def run_cn_integer_lot_backtest(
 
         sig_lk = _build_day_lookup(sub, sig_cols)
         exec_lk = _build_day_lookup(exec_sub, exec_cols)
-        syms = sorted(set(held_shares.keys()) | set(sig_lk.keys()))
+        # Match backtest.py 1,000-symbol CSI 1000 PCA universe (+ currently held)
+        held_syms = [s for s, sh in held_shares.items() if sh > 0]
+        csi_syms = sub.filter(pl.col("in_csi1000").fill_null(False))["symbol"].to_list()
+        syms = sorted(set(csi_syms) | set(held_syms))
         n = len(syms)
         if n == 0:
             continue
@@ -435,17 +447,24 @@ def run_cn_integer_lot_backtest(
             raise AssertionError(f"Non-positive NAV on {t_exec}: {nav_open}")
         w_open = held_val_open / nav_open
 
-        # Solve continuous optimizer targets on current NAV, then optionally prune to top K_hold
+        # Strictly causal close[t] portfolio valuation for optimizer inputs (zero t+1 look-ahead)
+        held_val_close_t = sh_arr.astype(np.float64) * raw_c_t
+        nav_close_t = float(cash_rmb + np.sum(held_val_close_t))
+        if nav_close_t <= 0.0:
+            raise AssertionError(f"Non-positive close NAV on {t_sig}: {nav_close_t}")
+        w_close_t = held_val_close_t / nav_close_t
+
+        # Solve continuous optimizer targets strictly causally at close[t], then prune to top K_hold
         c_buy, c_sell, k_imp = compute_cn_cost_vectors(
-            t_exec, hs, vol20, adv20, aum=nav_open, eta=eta, cost_mult=cost_mult, flat_stamp_10bps=flat_stamp_10bps
+            t_exec, hs, vol20, adv20, aum=nav_close_t, eta=eta, cost_mult=cost_mult, flat_stamp_10bps=flat_stamp_10bps
         )
         x_z = build_cn_neutrality_matrix(beta, lsize, in_idx)
         b_mat, f_sh, d_sh = risk_matrix.compute_pca_risk(t_sig, syms, window=242, n_factors=int(n_factors), horizon=horizon)
         res = solve_cn_index_enhanced(
-            mu=mu, w_b=wb, w_prev=w_open, b_mat=b_mat, f_sqrt_h=f_sh, d_sqrt_h=d_sh,
+            mu=mu, w_b=wb, w_prev=w_close_t, b_mat=b_mat, f_sqrt_h=f_sh, d_sqrt_h=d_sh,
             x_z=x_z, c_buy=c_buy, c_sell=c_sell, k_imp=k_imp, adv_20_rmb=adv20,
             can_buy=can_buy, exit_only=exit_only, is_suspended=is_susp_t,
-            lam=lam, rho=rho, aum=nav_open, participation=participation,
+            lam=lam, rho=rho, aum=nav_close_t, participation=participation,
             w_active_max=w_active_max, horizon=horizon, opt_c=opt_c,
         )
         diag.n_solves += 1
@@ -459,7 +478,7 @@ def run_cn_integer_lot_backtest(
         diag.beta_actives.append(res.beta_active)
         diag.size_actives.append(res.size_active)
 
-        w_target = prune_target_weights_topk(res.w, w_open, is_susp_e, is_dn_e, k_hold=k_hold)
+        w_target = prune_target_weights_topk(res.w, w_close_t, is_susp_t, np.zeros(n, dtype=bool), k_hold=k_hold)
         target_val = w_target * nav_open
 
         # Sells first (odd-lot full liquidation allowed when w_target == 0; partial sells floored to lot_size)
@@ -572,7 +591,9 @@ def run_cn_integer_lot_backtest(
         nav_close = float(cash_rmb + kept_val)
         net_ret = nav_close / nav_prev_close - 1.0
         gross_ret = (nav_close + tc_tot_rmb) / nav_prev_close - 1.0
-        bench_ret = bench_map.get(t_exec, 0.0)
+        if t_exec not in bench_map or bench_map[t_exec] is None:
+            raise ValueError(f"Missing/null benchmark return on execution date {t_exec}")
+        bench_ret = float(bench_map[t_exec])
 
         held_shares = new_held
         last_close_adj = new_adj_c

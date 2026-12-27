@@ -199,8 +199,8 @@ def _run_engine(
     b_sub = df_bench.select(["trade_date", "bench_ret"]).filter(
         (pl.col("trade_date") >= eval_start) & (pl.col("trade_date") <= eval_end)
     )
-    bench_map: dict[date, float] = {
-        r["trade_date"]: (float(r["bench_ret"]) if r["bench_ret"] is not None else 0.0)
+    bench_map: dict[date, float | None] = {
+        r["trade_date"]: (float(r["bench_ret"]) if r["bench_ret"] is not None else None)
         for r in b_sub.iter_rows(named=True)
     }
 
@@ -318,7 +318,7 @@ def _run_engine(
                 assert risk_matrix is not None
                 b_mat, f_sh, d_sh = risk_matrix.compute_pca_risk(t_sig, syms, window=242, n_factors=int(n_factors), horizon=horizon)
                 res = solve_cn_index_enhanced(
-                    mu=mu, w_b=wb, w_prev=w_open, b_mat=b_mat, f_sqrt_h=f_sh, d_sqrt_h=d_sh,
+                    mu=mu, w_b=wb, w_prev=w_prev, b_mat=b_mat, f_sqrt_h=f_sh, d_sqrt_h=d_sh,
                     x_z=x_z, c_buy=c_buy, c_sell=c_sell, k_imp=k_imp, adv_20_rmb=adv20,
                     can_buy=can_buy, exit_only=exit_only, is_suspended=is_susp_t,
                     lam=lam, rho=rho, aum=aum, participation=participation,
@@ -374,7 +374,9 @@ def _run_engine(
         v_close_net = float(cash_post + delist_cash + np.sum(end_w_keep))
         net_ret = v_open * v_close_net - 1.0
         gross_ret = v_open * (v_close_net + tc_tot) - 1.0
-        bench_ret = bench_map.get(t_exec, 0.0)
+        if t_exec not in bench_map or bench_map[t_exec] is None:
+            raise ValueError(f"Missing/null benchmark return on execution date {t_exec}")
+        bench_ret = float(bench_map[t_exec])
         excess_ret = net_ret - bench_ret
         gross_excess = gross_ret - bench_ret
 

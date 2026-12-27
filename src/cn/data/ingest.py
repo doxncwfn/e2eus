@@ -758,6 +758,65 @@ def download_baostock_pit_industry(
     return df
 
 
+def build_csi1000_tr_benchmark(
+    df_panel: pl.DataFrame,
+    df_bench_price: pl.DataFrame,
+    min_weight_cov: float = 0.5,
+) -> pl.DataFrame:
+    """Build strictly causal cap-weighted CSI 1000 Total Return benchmark from lagged T-1 weights."""
+    ordered = (
+        df_panel.select(["trade_date", "symbol", "adj_close", "in_csi1000", "bench_weight", "tradestatus"])
+        .sort(["symbol", "trade_date"])
+        .with_columns(
+            pl.col("adj_close").shift(1).over("symbol").alias("__prev_ac__"),
+            pl.col("bench_weight").shift(1).over("symbol").fill_null(0.0).alias("__w_prev__"),
+            pl.col("in_csi1000").shift(1).over("symbol").fill_null(False).alias("__in_prev__"),
+        )
+        .with_columns(
+            pl.when(
+                pl.col("__in_prev__")
+                & (pl.col("__w_prev__") > 0.0)
+                & pl.col("__prev_ac__").is_not_null()
+                & (pl.col("__prev_ac__") > 0.0)
+                & pl.col("adj_close").is_not_null()
+                & (pl.col("adj_close") > 0.0)
+                & (pl.col("tradestatus").fill_null(0) == 1)
+            )
+            .then(pl.col("adj_close") / pl.col("__prev_ac__") - 1.0)
+            .otherwise(0.0)
+            .clip(-0.35, 0.50)
+            .alias("__r_tr__"),
+            pl.when(pl.col("__in_prev__") & (pl.col("__w_prev__") > 0.0))
+            .then(pl.col("__w_prev__"))
+            .otherwise(0.0)
+            .alias("__w_eff__"),
+        )
+    )
+    tr_daily = (
+        ordered.group_by("trade_date")
+        .agg(
+            (pl.col("__w_eff__") * pl.col("__r_tr__")).sum().alias("__wr_sum__"),
+            pl.col("__w_eff__").sum().alias("__w_sum__"),
+        )
+        .with_columns(
+            pl.when(pl.col("__w_sum__") > float(min_weight_cov))
+            .then(pl.col("__wr_sum__") / pl.col("__w_sum__"))
+            .otherwise(pl.lit(None, dtype=pl.Float64))
+            .alias("bench_ret_tr")
+        )
+        .select(["trade_date", "bench_ret_tr"])
+        .sort("trade_date")
+    )
+    return (
+        df_bench_price.sort("trade_date")
+        .join(tr_daily, on="trade_date", how="left")
+        .with_columns(
+            pl.col("bench_ret_qlib").alias("bench_ret_price"),
+            pl.coalesce([pl.col("bench_ret_tr"), pl.col("bench_ret_qlib")]).alias("bench_ret"),
+        )
+    )
+
+
 # ---------------------------------------------------------------------------
 # Panel merge (3 layers -> data/cn/cache/cn_daily_raw_2014_2026.parquet)
 # ---------------------------------------------------------------------------
@@ -848,7 +907,14 @@ def build_raw_cn_panel(
         pl.col("qlib_volume").alias("volume"),
         (pl.col("qlib_amount") * qlib_amt_scale).alias("amount_rmb"),
     ).with_columns(
-        pl.col("raw_close").shift(1).over("symbol").alias("raw_preclose"),
+        pl.when(
+            has_fac
+            & pl.col("adj_close").shift(1).over("symbol").is_not_null()
+            & (pl.col("adj_close").shift(1).over("symbol") > 0.0)
+        )
+        .then(pl.col("adj_close").shift(1).over("symbol") / pl.col("factor"))
+        .otherwise(pl.col("raw_close").shift(1).over("symbol"))
+        .alias("raw_preclose"),
         pl.when(
             pl.col("volume").is_not_null() & (pl.col("volume") > 0.0)
             & pl.col("amount_rmb").is_not_null() & (pl.col("amount_rmb") > 0.0)
@@ -913,6 +979,9 @@ def build_raw_cn_panel(
         .drop("__idx_amt__")
         .sort(["trade_date", "symbol"])
     )
+
+    # Upgrade benchmark to strictly causal cap-weighted CSI 1000 Total Return (preserve SH000852 price return)
+    df_bench = build_csi1000_tr_benchmark(merged, df_bench)
 
     out_panel_path.parent.mkdir(parents=True, exist_ok=True)
     merged.write_parquet(out_panel_path)

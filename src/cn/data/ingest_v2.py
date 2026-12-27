@@ -27,11 +27,13 @@ from cn.config import (
     INTRADAY_5M_PATH,
     INTRADAY_FEATURES,
     INTRADAY_MANIFEST_PATH,
+    QLIB_BIN_DIR,
     RAW_PANEL_PATH,
     STOCK_BASIC_PATH,
     VALUATION_PIT_PATH,
     WARMUP_START,
 )
+from cn.data.ingest import read_qlib_instruments
 from cn.data.intraday import add_intraday_causal_ma5, aggregate_1m_to_daily_5m_features
 from cn.data.universe import compute_price_limits
 
@@ -72,9 +74,15 @@ def _stream_download(url: str, dest: Path, timeout: float = 180.0, retries: int 
 
 
 def get_target_symbols() -> tuple[set[str], set[str]]:
-    """Return ``(csi1000_union, target_with_canaries)`` excluding BJ* tickers."""
+    """Return ``(csi1000_union, target_with_canaries)`` from DoltHub weights AND Qlib csi1000.txt (excl. BJ*)."""
     w = pl.read_parquet(CSI1000_WEIGHTS_PATH, columns=["symbol"])
-    csi_union = {s.upper() for s in w["symbol"].unique().to_list() if not s.upper().startswith("BJ")}
+    csi_w = {s.upper() for s in w["symbol"].unique().to_list() if not s.upper().startswith("BJ")}
+    csi_q: set[str] = set()
+    q_inst_path = QLIB_BIN_DIR / "instruments" / "csi1000.txt"
+    if q_inst_path.exists():
+        inst = read_qlib_instruments(q_inst_path)
+        csi_q = {s.upper() for s in inst["symbol"].unique().to_list() if not s.upper().startswith("BJ")}
+    csi_union = csi_w | csi_q
     target = csi_union | set(CANARY_DELISTED)
     return csi_union, target
 

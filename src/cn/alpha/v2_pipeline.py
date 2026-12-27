@@ -58,11 +58,9 @@ def apply_track1a_lite_overlay(
         df_raw.join(v_ren, on=["symbol", "trade_date"], how="left")
         .sort(["symbol", "trade_date"])
         .with_columns(
-            # Strictly causal max-1-trading-day carry-forward per symbol
-            pl.coalesce([
-                pl.col("__v_is_st__"),
-                pl.col("__v_is_st__").shift(1).over("symbol"),
-            ]).alias("__st_ff__"),
+            # Strictly causal carry-forward for is_st so truncated ST delisters never silently reset to 0
+            pl.col("__v_is_st__").forward_fill().over("symbol").alias("__st_ff__"),
+            # Strictly causal max-1-trading-day carry-forward per symbol for circ_mv & turn
             pl.coalesce([
                 pl.when(pl.col("__v_circ_mv__").is_finite() & (pl.col("__v_circ_mv__") > 0.0))
                 .then(pl.col("__v_circ_mv__"))
@@ -89,7 +87,7 @@ def apply_track1a_lite_overlay(
     )
 
     # Scale-consistent causal fallback: convert bench_weight to RMB using same-date median(circ_mv / bench_weight)
-    # on valid in_csi1000 rows so missing circ_mv NEVER creates a log(1e10) vs log(1e-3) cliff.
+    # on valid in_csi1000 rows. Never fall back to raw Qlib bench_weight proxy (~1e-3 vs ~1e10 RMB = 1.7e13 cliff!).
     drop_cols = ["__v_is_st__", "__v_circ_mv__", "__v_turn__", "__st_ff__", "__cmv_ff__", "__turn_ff__"]
     if "bench_weight" in joined.columns:
         ratio_expr = (
@@ -121,11 +119,16 @@ def apply_track1a_lite_overlay(
                 & (pl.col("bench_weight") > 0.0)
             )
             .then(pl.col("bench_weight") * pl.col("__day_mv_scale__"))
-            .otherwise(pl.col("float_mktcap"))
+            .otherwise(pl.lit(None, dtype=pl.Float64))
         )
     else:
-        fallback_mv = pl.col("float_mktcap")
+        fallback_mv = pl.lit(None, dtype=pl.Float64)
 
+    rmb_mv_expr = (
+        pl.when(pl.col("__cmv_ff__").is_not_null() & (pl.col("__cmv_ff__") >= 1e7))
+        .then(pl.col("__cmv_ff__"))
+        .otherwise(fallback_mv)
+    )
     updates: list[pl.Expr] = [
         pl.col("__st_ff__").fill_null(0).cast(pl.Int8).alias("is_st"),
         pl.when(pl.col("__cmv_ff__").is_not_null() & (pl.col("__cmv_ff__") > 0.0))
@@ -134,10 +137,28 @@ def apply_track1a_lite_overlay(
         .alias("float_mktcap"),
     ]
     if use_true_turn:
+        # Scale-matched fallback (amount_rmb / float_mktcap_rmb) or NaN; NEVER fall back to unscaled 43.9x Qlib turn
+        has_amt = "amount_rmb" in joined.columns
+        has_ts = "tradestatus" in joined.columns
+        if has_amt:
+            ts_ok = (pl.col("tradestatus") == 1) if has_ts else pl.lit(True)
+            scale_matched_turn = (
+                pl.when(
+                    ts_ok
+                    & pl.col("amount_rmb").is_not_null()
+                    & (pl.col("amount_rmb") > 0.0)
+                    & rmb_mv_expr.is_not_null()
+                    & (rmb_mv_expr >= 1e7)
+                )
+                .then(pl.col("amount_rmb") / rmb_mv_expr)
+                .otherwise(pl.lit(None, dtype=pl.Float64))
+            )
+        else:
+            scale_matched_turn = pl.lit(None, dtype=pl.Float64)
         updates.append(
             pl.when(pl.col("__turn_ff__").is_not_null())
             .then(pl.col("__turn_ff__"))
-            .otherwise(pl.col("turn"))
+            .otherwise(scale_matched_turn)
             .alias("turn")
         )
 
