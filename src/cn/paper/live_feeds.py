@@ -70,10 +70,18 @@ def _parse_qt_line(line: str) -> dict[str, Any] | None:
 
     volume = vol_lots * 100.0
     amount_rmb = amt_wan * 10_000.0
+    # Sanity guard for STAR Market (SH688*) where some endpoints report volume in shares rather than 100-sh lots
+    vol_unit_warning: str | None = None
+    if volume > 0.0 and amount_rmb > 0.0 and raw_low is not None and raw_high is not None and raw_low > 0.0 and raw_high >= raw_low:
+        vwap_lots = amount_rmb / volume
+        vwap_shares = amount_rmb / vol_lots if vol_lots > 0.0 else 0.0
+        if (vwap_lots < raw_low * 0.1 or vwap_lots > raw_high * 10.0) and (raw_low * 0.8 <= vwap_shares <= raw_high * 1.2):
+            volume = vol_lots
+            vol_unit_warning = f"auto_shares:{key}"
     raw_vwap = (amount_rmb / volume) if (volume > 0.0 and amount_rmb > 0.0) else (raw_close or 0.0)
     is_st = 1 if "ST" in name.upper() else 0
 
-    return {
+    out = {
         "symbol": key,
         "trade_date": td,
         "name": name,
@@ -90,6 +98,9 @@ def _parse_qt_line(line: str) -> dict[str, Any] | None:
         "turn": (turn_pct / 100.0) if turn_pct is not None else None,
         "circ_mv": (circ_mv_yi * 1e8) if (circ_mv_yi is not None and circ_mv_yi > 0.0) else None,
     }
+    if vol_unit_warning is not None:
+        print(f"[LiveFeeds] WARNING: Tencent volume reported in shares, adjusted ({vol_unit_warning})", flush=True)
+    return out
 
 
 def fetch_tencent_daily_batch(
@@ -152,6 +163,7 @@ def compute_5m_features_from_tencent_bars(
     symbol: str,
     target_date: date,
     bars: list[list[Any]],
+    open_0930: float | None = None,
 ) -> dict[str, Any]:
     """Compute exact 10 raw intraday features from Tencent ``m5`` bars for ``target_date``."""
     prefix = target_date.strftime("%Y%m%d")
@@ -215,7 +227,7 @@ def compute_5m_features_from_tencent_bars(
     m_pm = bk >= 25
     m_last30 = bk >= 43
 
-    open_ref = float(op_a[0])
+    open_ref = float(open_0930) if (open_0930 is not None and open_0930 > 0.0) else float(op_a[0])
     close_b6 = float(cl_a[m_first30][-1]) if np.any(m_first30) else None
     close_b42 = float(cl_a[m_pre42][-1]) if np.any(m_pre42) else None
     close_mid = float(cl_a[m_mid][-1]) if np.any(m_mid) else None
@@ -314,54 +326,50 @@ def _dolthub_query_paginated(client: httpx.Client, sql_base: str) -> list[dict[s
 
 def fetch_csi1000_constituents_live(
     prev_csi_syms: set[str] | None = None,
+    strict: bool = False,
 ) -> tuple[set[str], pl.DataFrame | None, str]:
-    """Fetch latest CSI 1000 constituents & monthly weights from DoltHub (fallback to T-1 membership)."""
+    """Fetch latest CSI 1000 constituents & monthly weights from DoltHub (fallback to T-1 membership unless strict)."""
+    from cn.data.ingest import from_tushare_code
+
+    last_err: Exception | None = None
     try:
-        with httpx.Client(follow_redirects=True) as client:
-            # Latest official monthly weight snapshot
+        with httpx.Client(follow_redirects=True, timeout=60.0) as client:
             rm_w = client.get(
                 DOLTHUB_SQL_URL,
                 params={"q": f"SELECT MAX(trade_date) AS mx FROM ts_index_weight WHERE index_code='{BENCHMARK_INDEX_CODE}'"},
-                timeout=15.0,
+                timeout=60.0,
             ).json()
+            if rm_w.get("query_execution_status") not in (None, "Success"):
+                raise RuntimeError(f"DoltHub weight max_date error: {rm_w.get('query_execution_message')}")
             max_w_dt = rm_w["rows"][0]["mx"] if rm_w.get("rows") else None
             w_df: pl.DataFrame | None = None
             if max_w_dt:
                 w_rows = _dolthub_query_paginated(
                     client,
-                    f"SELECT trade_date, con_code, weight FROM ts_index_weight "
-                    f"WHERE index_code='{BENCHMARK_INDEX_CODE}' AND trade_date='{max_w_dt}' ORDER BY con_code",
+                    f"SELECT trade_date, stock_code, weight FROM ts_index_weight "
+                    f"WHERE index_code='{BENCHMARK_INDEX_CODE}' AND trade_date='{max_w_dt}' ORDER BY stock_code",
                 )
                 if w_rows:
                     parsed_w = []
                     for rw in w_rows:
-                        num, ex = str(rw["con_code"]).split(".")
-                        sym = f"{ex.upper()}{num}"
-                        parsed_w.append((date.fromisoformat(rw["trade_date"]), sym, float(rw["weight"])))
+                        sym = from_tushare_code(str(rw["stock_code"]))
+                        if sym.startswith("BJ"):
+                            continue
+                        parsed_w.append((date.fromisoformat(str(rw["trade_date"])[:10]), sym, float(rw["weight"])))
                     w_df = pl.DataFrame(parsed_w, schema=["trade_date", "symbol", "weight"], orient="row")
-
-            # Latest daily constituent snapshot
-            rm_c = client.get(
-                DOLTHUB_SQL_URL,
-                params={"q": f"SELECT MAX(trade_date) AS mx FROM ts_index_constituent WHERE index_code='{BENCHMARK_INDEX_CODE}'"},
-                timeout=15.0,
-            ).json()
-            max_c_dt = rm_c["rows"][0]["mx"] if rm_c.get("rows") else None
-            if max_c_dt:
-                c_rows = _dolthub_query_paginated(
-                    client,
-                    f"SELECT con_code FROM ts_index_constituent "
-                    f"WHERE index_code='{BENCHMARK_INDEX_CODE}' AND trade_date='{max_c_dt}' ORDER BY con_code",
-                )
-                if len(c_rows) >= 900:
-                    syms = {f"{rw['con_code'].split('.')[1].upper()}{rw['con_code'].split('.')[0]}" for rw in c_rows}
-                    return syms, w_df, f"dolthub_constituent:{max_c_dt}|weight:{max_w_dt}"
+                    if len(parsed_w) >= 900:
+                        syms = {row[1] for row in parsed_w}
+                        return syms, w_df, f"dolthub_weight:{max_w_dt}"
+            raise RuntimeError(f"Insufficient ts_index_weight rows for {BENCHMARK_INDEX_CODE} at {max_w_dt}")
     except Exception as exc:
+        last_err = exc
+        if strict:
+            raise StaleFeedError(f"DoltHub CSI 1000 query failed in strict mode: {exc}") from exc
         print(f"[LiveFeeds] WARNING: DoltHub unavailable ({exc}); falling back to T-1 membership.", flush=True)
 
     if prev_csi_syms and len(prev_csi_syms) >= 900:
-        return set(prev_csi_syms), None, "fallback_prev_day"
-    raise StaleFeedError("Unable to obtain CSI 1000 constituents from DoltHub or T-1 fallback")
+        return set(prev_csi_syms), None, f"fallback_prev_day:{last_err}"
+    raise StaleFeedError(f"Unable to obtain CSI 1000 constituents from DoltHub or T-1 fallback: {last_err}")
 
 
 def validate_live_freshness(

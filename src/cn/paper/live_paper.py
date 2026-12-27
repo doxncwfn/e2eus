@@ -35,7 +35,7 @@ from cn.config import (
 )
 from cn.alpha.features import compute_cn_features
 from cn.data.intraday import add_intraday_causal_ma5
-from cn.alpha.labels import compute_cn_exposures
+from cn.alpha.labels import compute_cn_exposures, compute_cn_forward_returns, residualize_cn_targets
 from cn.paper.live_feeds import (
     StaleFeedError,
     fetch_csi1000_constituents_live,
@@ -67,7 +67,7 @@ INDIE_K_HOLD = 200
 LOT_SIZE = 100
 
 EQUITY_COLS = [
-    "trade_date", "bench_ret",
+    "trade_date", "bench_ret", "bench_ret_price",
     "cont10m_open_net_ret", "cont10m_open_excess", "cont10m_open_nav", "cont10m_open_to1w", "cont10m_open_cash",
     "cont10m_vwap_net_ret", "cont10m_vwap_excess", "cont10m_vwap_nav",
     "indie3m_net_ret", "indie3m_excess", "indie3m_nav", "indie3m_to1w", "indie3m_cash", "indie3m_holdings",
@@ -396,6 +396,79 @@ def _execute_indie_lots(
     return new_pos, net_ret, net_ret - bench_ret, to_1w, new_cash_rmb / new_nav, len(new_sh)
 
 
+def _backfill_matured_oof_targets(
+    df_full: pl.DataFrame,
+    df_oof: pl.DataFrame,
+    target_date: date,
+    horizon: int = 5,
+) -> pl.DataFrame:
+    """Backfill realized ``(r_res, exit_date)`` strictly for matured rows (``exit_date <= target_date``)."""
+    if len(df_oof) == 0 or "r_res" not in df_oof.columns:
+        return df_oof
+    need = df_oof.filter(pl.col("r_res").is_null())
+    if len(need) == 0:
+        return df_oof
+
+    lbl = compute_cn_forward_returns(df_full, horizon=horizon)
+    res = residualize_cn_targets(
+        lbl, horizon=horizon, as_of_date=target_date, exclude_rolled_forward_from_fit=True
+    )
+    matured = (
+        res.filter(pl.col("exit_date").is_not_null() & (pl.col("exit_date") <= pl.lit(target_date)) & pl.col("r_res").is_not_null())
+        .select([
+            "trade_date",
+            "symbol",
+            pl.col("r_res").alias("__bf_r_res__"),
+            pl.col("exit_date").alias("__bf_exit_date__"),
+        ])
+        .unique(subset=["trade_date", "symbol"], keep="last")
+    )
+    if len(matured) == 0:
+        return df_oof
+    return (
+        df_oof.join(matured, on=["trade_date", "symbol"], how="left")
+        .with_columns(
+            pl.coalesce([pl.col("r_res"), pl.col("__bf_r_res__")]).alias("r_res"),
+            pl.coalesce([pl.col("exit_date"), pl.col("__bf_exit_date__")]).alias("exit_date"),
+        )
+        .drop(["__bf_r_res__", "__bf_exit_date__"])
+    )
+
+
+def _compute_live_bench_ret_tr(df_daily: pl.DataFrame, target_date: date) -> float | None:
+    """Strictly causal cap-weighted CSI 1000 TR on ``target_date`` using T-1 weights."""
+    sub = (
+        df_daily.select(["trade_date", "symbol", "adj_close", "in_csi1000", "bench_weight", "tradestatus"])
+        .sort(["symbol", "trade_date"])
+        .with_columns(
+            pl.col("adj_close").shift(1).over("symbol").alias("__prev_ac__"),
+            pl.col("bench_weight").shift(1).over("symbol").fill_null(0.0).alias("__w_prev__"),
+            pl.col("in_csi1000").shift(1).over("symbol").fill_null(False).alias("__in_prev__"),
+        )
+        .filter(pl.col("trade_date") == pl.lit(target_date))
+        .filter(pl.col("__in_prev__") & (pl.col("__w_prev__") > 0.0))
+    )
+    if len(sub) == 0:
+        return None
+    w_sum = float(sub["__w_prev__"].sum())
+    if w_sum <= 0.5:
+        return None
+    r_tr = sub.with_columns(
+        pl.when(
+            pl.col("__prev_ac__").is_not_null()
+            & (pl.col("__prev_ac__") > 0.0)
+            & pl.col("adj_close").is_not_null()
+            & (pl.col("adj_close") > 0.0)
+            & (pl.col("tradestatus").fill_null(0) == 1)
+        )
+        .then(pl.col("adj_close") / pl.col("__prev_ac__") - 1.0)
+        .otherwise(0.0)
+        .clip(-0.35, 0.50)
+        .alias("__r__")
+    )
+    return float((r_tr["__w_prev__"] * r_tr["__r__"]).sum() / w_sum)
+
+
 def execute_paper_day_from_data(
     models_dir: Path,
     state_dir: Path,
@@ -442,21 +515,28 @@ def execute_paper_day_from_data(
     positions = _load_or_init_positions(pos_path)
     pending_orders = json.loads(ord_path.read_text(encoding="utf-8")) if ord_path.exists() else {}
 
-    # 4. Append target_date bars to rolling daily state with exact corporate-action factor update
+    # 4. Append target_date bars using per-symbol LAST-KNOWN state across the full 300d window
+    # (prevents catastrophic factor->1.0 reset bomb up to +23,148% when a symbol drops out for >=1 day)
     prev_dt = df_state_daily["trade_date"].max()
-    prev_day = df_state_daily.filter(pl.col("trade_date") == prev_dt).select([
-        "symbol",
-        pl.col("raw_close").alias("__prev_rc__"),
-        pl.col("adj_close").alias("__prev_ac__"),
-        pl.col("factor").alias("__prev_fac__"),
-        pl.col("listing_days").alias("__prev_ld__"),
-        pl.col("bench_weight").alias("__prev_bw__"),
-        pl.col("float_mktcap").alias("__prev_fmv__"),
-    ])
+    prev_state = (
+        df_state_daily.sort(["symbol", "trade_date"])
+        .group_by("symbol")
+        .last()
+        .select([
+            "symbol",
+            pl.col("raw_close").alias("__prev_rc__"),
+            pl.col("adj_close").alias("__prev_ac__"),
+            pl.col("factor").alias("__prev_fac__"),
+            pl.col("listing_days").alias("__prev_ld__"),
+            pl.col("bench_weight").alias("__prev_bw__"),
+            pl.col("float_mktcap").alias("__prev_fmv__"),
+            pl.col("is_st").alias("__prev_st__"),
+        ])
+    )
 
     q_today = (
         df_quotes.filter(pl.col("trade_date") == pl.lit(target_date))
-        .join(prev_day, on="symbol", how="left")
+        .join(prev_state, on="symbol", how="left")
         .join(
             df_m5.filter(pl.col("trade_date") == pl.lit(target_date)).select(["symbol", "n_5m_bars", *INTRADAY_RAW_FEATURES]),
             on="symbol",
@@ -471,9 +551,13 @@ def execute_paper_day_from_data(
             .then(pl.col("__prev_fac__") * (pl.col("__prev_rc__") / pl.col("raw_preclose")))
             .otherwise(pl.col("__prev_fac__").fill_null(1.0))
             .alias("factor"),
-            (pl.col("__prev_ld__").fill_null(100) + 1).cast(pl.Int32).alias("listing_days"),
+            pl.when(pl.col("__prev_ld__").is_not_null())
+            .then((pl.col("__prev_ld__") + 1).cast(pl.Int32))
+            .otherwise(pl.lit(1, dtype=pl.Int32))
+            .alias("listing_days"),
             pl.col("symbol").is_in(sorted(active_csi_syms)).alias("in_csi1000"),
             pl.coalesce([pl.col("circ_mv"), pl.col("__prev_fmv__")]).alias("float_mktcap"),
+            pl.coalesce([pl.col("is_st"), pl.col("__prev_st__")]).fill_null(0).cast(pl.Int8).alias("is_st"),
         )
         .with_columns(
             (pl.col("raw_open") * pl.col("factor")).alias("adj_open"),
@@ -483,6 +567,9 @@ def execute_paper_day_from_data(
             (pl.col("raw_vwap") * pl.col("factor")).alias("adj_vwap"),
         )
     )
+    n_brand_new = int(q_today.filter(pl.col("__prev_fac__").is_null()).height)
+    if n_brand_new > 0:
+        print(f"[LivePaper] NOTE: {n_brand_new} unseen symbol(s) initialized with factor=1.0 on {target_date}", flush=True)
 
     # Causal benchmark weight drift (reset if new monthly weight snapshot arrived)
     if new_weights_df is not None and len(new_weights_df) > 0:
@@ -506,9 +593,14 @@ def execute_paper_day_from_data(
     keep_dates = sorted(new_state_daily["trade_date"].unique().to_list())[-300:]
     new_state_daily = new_state_daily.filter(pl.col("trade_date").is_in(keep_dates))
 
+    # Primary benchmark = strictly causal CSI 1000 Total Return; keep SH000852 price return alongside
+    bench_ret_price = float(bench_dict["bench_ret"])
+    bench_ret_tr_calc = _compute_live_bench_ret_tr(new_state_daily, target_date)
+    bench_ret_primary = bench_ret_tr_calc if bench_ret_tr_calc is not None else bench_ret_price
+
     new_bench_row = pl.DataFrame({
         "trade_date": [target_date],
-        "bench_ret": [float(bench_dict["bench_ret"])],
+        "bench_ret": [bench_ret_primary],
     })
     new_state_bench = (
         pl.concat(
@@ -567,24 +659,25 @@ def execute_paper_day_from_data(
         vol20 = np.array([float(pr_lk[s]["vol_20d"]) if (s in pr_lk and pr_lk[s]["vol_20d"]) else 0.02 for s in all_syms])
         adv20 = np.array([float(pr_lk[s]["adv_20_rmb"]) if (s in pr_lk and pr_lk[s]["adv_20_rmb"]) else 0.0 for s in all_syms])
 
-        c_b10, c_s10, k_10 = compute_cn_cost_vectors(target_date, hs, vol20, adv20, aum=DEFAULT_AUM)
+        c_b10o, c_s10o, k_10o = compute_cn_cost_vectors(target_date, hs, vol20, adv20, aum=float(positions["cont_10M_open"]["nav"]))
+        c_b10v, c_s10v, k_10v = compute_cn_cost_vectors(target_date, hs, vol20, adv20, aum=float(positions["cont_10M_vwap"]["nav"]))
         c_b3, c_s3, k_3 = compute_cn_cost_vectors(target_date, hs, vol20, adv20, aum=float(positions["indie_3M_k200"]["nav_rmb"]))
         fill_vwap = np.where((~is_susp_e) & (adj_v_e > 0.0), adj_v_e, adj_o_e)
 
         p10o, r10o, ex10o, to10o, c10o = _execute_cont_fill(
             positions["cont_10M_open"], all_syms, adj_o_e, adj_c_t, adj_c_e,
             is_susp_e, is_up_e, is_dn_e, is_term_e, w_tgt_10m, target_date,
-            c_b10, c_s10, k_10, float(bench_dict["bench_ret"]),
+            c_b10o, c_s10o, k_10o, bench_ret_primary,
         )
         p10v, r10v, ex10v, _, c10v = _execute_cont_fill(
             positions["cont_10M_vwap"], all_syms, fill_vwap, adj_c_t, adj_c_e,
             is_susp_e, is_up_e, is_dn_e, is_term_e, w_tgt_10m, target_date,
-            c_b10, c_s10, k_10, float(bench_dict["bench_ret"]),
+            c_b10v, c_s10v, k_10v, bench_ret_primary,
         )
         p3, r3, ex3, to3, c3, h3 = _execute_indie_lots(
             positions["indie_3M_k200"], all_syms, raw_o_e, raw_c_e, raw_c_t,
             adj_o_e, adj_c_t, adj_c_e, is_susp_e, is_up_e, is_dn_e, is_term_e,
-            w_tgt_3m, target_date, c_b3, c_s3, k_3, float(bench_dict["bench_ret"]),
+            w_tgt_3m, target_date, c_b3, c_s3, k_3, bench_ret_primary,
         )
     else:
         p10o, r10o, ex10o, to10o, c10o = positions["cont_10M_open"], 0.0, 0.0, 0.0, float(positions["cont_10M_open"]["cash"])
@@ -620,6 +713,8 @@ def execute_paper_day_from_data(
         pl.concat([df_state_oof.filter(pl.col("trade_date") < pl.lit(target_date)), p_blend], how="vertical_relaxed")
         .sort(["trade_date", "symbol"])
     )
+    # Backfill realized H=5 (r_res, exit_date) strictly for matured rows (exit_date <= target_date)
+    new_oof = _backfill_matured_oof_targets(df_full, new_oof, target_date=target_date, horizon=5)
     oof_dates = sorted(new_oof["trade_date"].unique().to_list())[-750:]
     new_oof = new_oof.filter(pl.col("trade_date").is_in(oof_dates))
 
@@ -631,8 +726,33 @@ def execute_paper_day_from_data(
     )
     mu_today = cal.filter(pl.col("trade_date") == pl.lit(target_date)).select(["symbol", "mu"])
 
-    # Solve Clarabel for T+1 open orders (10M continuous & 3M top-200)
-    opt_df = exec_today.join(mu_today, on="symbol", how="left").with_columns(pl.col("mu").fill_null(0.0)).sort("symbol")
+    # Solve Clarabel for T+1 open orders preserving held symbols absent from today's quotes (never liquidate accidentally)
+    held_union_now = (
+        set(p10o["weights"].keys())
+        | set(p10v["weights"].keys())
+        | set(p3["shares"].keys())
+    )
+    missing_held = sorted(held_union_now - set(exec_today["symbol"].to_list()))
+    opt_base = exec_today
+    if missing_held:
+        miss_last = (
+            df_full.filter(pl.col("symbol").is_in(missing_held) & (pl.col("trade_date") < pl.lit(target_date)))
+            .sort(["symbol", "trade_date"])
+            .group_by("symbol")
+            .last()
+            .with_columns(
+                pl.lit(target_date).alias("trade_date"),
+                pl.lit(False).alias("can_buy"),
+                pl.lit(True).alias("exit_only"),
+                pl.lit(True).alias("is_suspended"),
+                pl.lit(0.0).alias("bench_weight"),
+            )
+            .select(exec_today.columns)
+        )
+        if len(miss_last) > 0:
+            opt_base = pl.concat([exec_today, miss_last], how="vertical_relaxed")
+
+    opt_df = opt_base.join(mu_today, on="symbol", how="left").with_columns(pl.col("mu").fill_null(0.0)).sort("symbol")
     o_syms = opt_df["symbol"].to_list()
     wb = np.maximum(0.0, opt_df["bench_weight"].fill_null(0.0).to_numpy().astype(np.float64))
     if np.sum(wb) > 0.0:
@@ -681,7 +801,8 @@ def execute_paper_day_from_data(
     now_utc = datetime.now(timezone.utc)
     new_eq_row = pl.DataFrame([{
         "trade_date": target_date,
-        "bench_ret": float(bench_dict["bench_ret"]),
+        "bench_ret": float(bench_ret_primary),
+        "bench_ret_price": float(bench_ret_price),
         "cont10m_open_net_ret": float(r10o),
         "cont10m_open_excess": float(ex10o),
         "cont10m_open_nav": float(p10o["nav"]),
@@ -752,7 +873,9 @@ def main() -> None:
     prev_csi = set(prev_daily.filter((pl.col("trade_date") == prev_max) & pl.col("in_csi1000"))["symbol"].to_list())
 
     csi_syms, w_df, src_note = fetch_csi1000_constituents_live(prev_csi_syms=prev_csi)
+    # Record whether DoltHub constituent fetch used T-1 fallback
     print(f"[LivePaper] CSI1000 universe: {len(csi_syms)} symbols ({src_note})", flush=True)
+    is_fallback = src_note.startswith("fallback_prev_day")
 
     # Include any currently held symbols so exits/marks are never dropped
     pos = _load_or_init_positions(args.ledger_dir / "positions_latest.json")
